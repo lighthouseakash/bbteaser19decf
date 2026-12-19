@@ -35,10 +35,12 @@ const API_BASE = window.INVITE_API_BASE || '';
   function fine() { return !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function stamp(x) { return typeof x === 'number' ? x : (Date.parse(x) || 0); }
+  // *word* in a title becomes the champagne italic accent, as on the film page
+  function rich(s) { return esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>'); }
   function firstName() { return ((A.name || '').trim().split(/\s+/)[0] || ''); }
 
   function luxHTML(id, text, cls) {
-    return '<button type="button" class="lux ' + (cls || '') + '" id="' + id + '"><span class="lux-in"><i class="orn" aria-hidden="true"></i>' + esc(text) + '<i class="orn" aria-hidden="true"></i></span></button>';
+    return '<button type="button" class="lux ' + (cls || '') + '" id="' + id + '"><span class="lux-in">' + esc(text) + '</span></button>';
   }
   var ICON = {
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -330,13 +332,13 @@ const API_BASE = window.INVITE_API_BASE || '';
   async function finish(fromKey) {
     if (S.sending) return;
     if (API_BASE) {
-      if (A.consent !== true) { say('Please tick the box so we can look at your request.'); return; }
+      if (A.consent !== true) { say('Tick the box, and we can read your request.'); return; }
       S.sending = true; say('');
       try {
         S.cardKey = fromKey; dirty = true; clearTimeout(saveTimer); await flush();
         var r = await api('POST', '/api/applications/me/submit', { consent: true, consentVersion: String(TREE.version) });
         if (!r.ok) throw new Error('submit ' + r.status);
-      } catch (e) { S.sending = false; say('That did not go through. Please try again.'); return; }
+      } catch (e) { S.sending = false; say('That didn’t go through. Try again.'); return; }
       S.sending = false;
     }
     S.status = 'completed'; S.completedAt = Date.now(); S.cardKey = fromKey;
@@ -373,28 +375,25 @@ const API_BASE = window.INVITE_API_BASE || '';
     var left = TREE.cards.length - locate(), name = firstName();
     var done = kind === 'done';
     var card = {
-      cover: '<div class="seal" aria-hidden="true">B</div>' +
-        '<p class="kicker">By invitation only</p>' +
-        '<h1>Request an invite.</h1>' +
-        '<p class="lead">Bastian Beachfront Suites is an invite-only club. Tell us a little about yourself, and we’ll be in touch.</p>' +
-        '<div class="acts">' + luxHTML('go', 'REQUEST AN INVITE', 'wide') + '<p class="fine">About two minutes, in eight short steps. Your details stay private.</p></div>',
-      back: '<div class="seal" aria-hidden="true">B</div>' +
-        '<p class="kicker">Welcome back' + (name ? ', ' + esc(name) : '') + '</p>' +
-        '<h1>Pick up where you left off.</h1>' +
-        '<p class="lead">Your answers are saved. ' + (left > 1 ? (WORDS[left] || left) + ' short steps to go.' : 'Just one step to go.') + '</p>' +
-        '<div class="acts">' + luxHTML('go', 'CONTINUE', 'wide') + '<button type="button" class="textbtn" id="restart">Start over</button></div>',
-      done: '<div class="seal" aria-hidden="true">B</div>' +
-        '<p class="kicker">Request received</p>' +
+      cover: '<p class="kicker">By invitation</p>' +
+        '<h1>Request an <em>invite</em>.</h1>' +
+        '<p class="lead">Beachfront is an invite-only club by the sea. Tell us who you are.</p>' +
+        '<div class="acts">' + luxHTML('go', 'Request an invite', 'wide') + '<p class="fine">Two minutes. Eight steps. Your details stay private.</p></div>',
+      back: '<p class="kicker">Welcome back' + (name ? ', ' + esc(name) : '') + '</p>' +
+        '<h1>Pick up <em>where you left off</em>.</h1>' +
+        '<p class="lead">Your answers are saved. ' + (left > 1 ? (WORDS[left] || left) + ' steps to go.' : 'One step to go.') + '</p>' +
+        '<div class="acts">' + luxHTML('go', 'Continue', 'wide') + '<button type="button" class="textbtn" id="restart">Start over</button></div>',
+      done: '<p class="kicker">Request received</p>' +
         '<h1>Thank you' + (name ? ', ' + esc(name) : '') + '.</h1>' +
-        '<p class="lead">Your request is in. Invitations go out in small groups, and we’ll be in touch on the number you shared.</p>' +
+        '<p class="lead">Your request is in. Invitations go out in small groups. We’ll be in touch on the number you shared.</p>' +
         (API_BASE ? '' : '<p class="preview">Preview only: this form is not connected yet, so nothing was sent.</p>' +
           '<div class="acts"><button type="button" class="textbtn" id="restart">Testing? Start a new request</button></div>')
     }[kind];
     app.innerHTML = '<section class="screen center">' +
-      '<div class="tb"><span class="rb-gap" aria-hidden="true"></span><span class="mark">Bastian Beachfront Suites</span>' +
+      '<div class="tb"><span class="rb-gap" aria-hidden="true"></span><span class="mark">Beachfront</span>' +
       '<button type="button" class="rb" id="invite-exit" aria-label="Back to the film">' + ICON.close + '</button></div>' +
       '<div class="mid"><div class="card invite" role="' + (done ? 'status' : 'region') + '" aria-label="Invitation">' + card + '</div>' +
-      '<p class="legal"><b>BASTIAN BEACHFRONT SUITES</b><b>CURATED BY LIGHTHOUSE LUXURY</b>Membership is by invitation.</p></div>' +
+      '<p class="legal"><span class="cur">Curated by Lighthouse Luxury</span><span>Membership is by invitation.</span></p></div>' +
       '</section>';
     $('invite-exit').addEventListener('click', closeInvite);
     var g = $('go');
@@ -412,19 +411,20 @@ const API_BASE = window.INVITE_API_BASE || '';
     S.cardKey = c.id; CUR = c;
     setBg(photoOf(c));
     var left = cs.length - i;
-    var time = left <= 2 ? 'Almost there' : 'About ' + Math.max(1, Math.round(left * 0.28)) + ' min left';
+    var mins = Math.max(1, Math.round(left * 0.28));
+    var time = left <= 2 ? 'Almost home' : (WORDS[mins] || mins) + (mins === 1 ? ' minute left' : ' minutes left');
     app.innerHTML = '<section class="screen">' +
       '<div class="tb">' +
         '<button type="button" class="rb" id="back" aria-label="Back">' + ICON.back + '</button>' +
-        '<span class="mark">Bastian Beachfront Suites</span>' +
+        '<span class="mark">Beachfront</span>' +
         '<button type="button" class="rb" id="close" aria-label="Save and close">' + ICON.close + '</button>' +
       '</div>' +
       '<div class="card sheet ' + (S.inVT || calm() ? '' : 'enter') + '" role="group" aria-labelledby="q" data-card="' + esc(c.id) + '">' +
         '<div class="ctop"><p class="kicker">' + esc(c.kicker || c.sec.kicker) + '</p><span class="left">' + time + '</span></div>' +
         '<div class="bar" aria-hidden="true"><i style="width:' + Math.max(3, Math.round(100 * i / cs.length)) + '%"></i></div>' +
-        '<h1 class="q" id="q" tabindex="-1">' + esc(c.title) + '</h1>' +
+        '<h1 class="q" id="q" tabindex="-1">' + rich(c.title) + '</h1>' +
         '<div class="qs" id="qs"></div>' +
-        '<div class="acts">' + luxHTML('next', last ? 'REQUEST AN INVITE' : 'CONTINUE', 'wide') + '<p class="note" id="note" role="alert"></p></div>' +
+        '<div class="acts">' + luxHTML('next', last ? 'Request an invite' : 'Continue', 'wide') + '<p class="note" id="note" role="alert"></p></div>' +
       '</div></section>';
     // Buttons are wired before the answers are drawn, so they always work.
     var id = c.id;

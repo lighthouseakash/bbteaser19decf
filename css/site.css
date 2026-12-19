@@ -429,3 +429,86 @@ em { font-style: italic; color: var(--gold); }
       linear-gradient(to bottom, rgba(20,17,15,.35), rgba(20,17,15,.2) 50%, rgba(20,17,15,.45)) !important;
   }
 }
+
+
+/* ---------- Desktop: feathered clip that dissolves into the backdrop (overrides the framed panel above) ---------- */
+/* Option 1 "Feathered": append after css/site.css. Desktop landscape only. */
+@media (min-width: 1024px) and (orientation: landscape) {
+  #scenes {
+    --cv: clamp(10px, 1.6vh, 20px);
+    --ph: calc(100dvh - 2 * var(--cv));
+    --pw: calc(var(--ph) * 480 / 848);
+    --gap: clamp(24px, 2.5vw, 64px);
+  }
+  .backdrop { filter: blur(48px) brightness(.5) saturate(1.1); }
+
+
+  /* colour halo: the clip's own poster, enlarged and blurred behind it, so its colours continue outward */
+  .scene { isolation: isolate; }
+  .scene::before {
+    content: ''; position: absolute; z-index: 1; pointer-events: none;
+    /* very soft, low-frequency colour halo from the clip's own poster; radial mask means no box edge anywhere */
+    top: -12%; bottom: -12%;
+    width: calc(var(--pw) * 2.6);
+    right: calc(var(--edge) - 20px - var(--pw) * .8);
+    background: var(--poster) center / cover no-repeat;
+    filter: blur(70px) brightness(1.15) saturate(.55);
+    -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 0, rgba(0,0,0,.96) 18%, rgba(0,0,0,.84) 32%, rgba(0,0,0,.62) 47%, rgba(0,0,0,.38) 62%, rgba(0,0,0,.16) 78%, rgba(0,0,0,.04) 91%, transparent 100%);
+    mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 0, rgba(0,0,0,.96) 18%, rgba(0,0,0,.84) 32%, rgba(0,0,0,.62) 47%, rgba(0,0,0,.38) 62%, rgba(0,0,0,.16) 78%, rgba(0,0,0,.04) 91%, transparent 100%);
+  }
+  #scene-2::before { right: auto; left: calc(var(--edge) - 20px - var(--pw) * .8); }
+  #scene-1 { --poster: url(../media/scene1.jpg); }
+  #scene-2 { --poster: url(../media/scene2.jpg); }
+  #scene-3 { --poster: url(../media/scene3.jpg); }
+  .clip { z-index: 2; }
+  .fade { z-index: 3; }
+
+  .clip, #scene-2 .clip {
+    top: var(--cv);
+    border: 0; outline: 0; box-shadow: none; background: transparent;
+    /* words side (inner edge) feathers long; top/bottom/outer edge short */
+    -webkit-mask-image:
+      linear-gradient(to right, rgba(0,0,0,0.000) 0.0%, rgba(0,0,0,0.003) 3.4%, rgba(0,0,0,0.023) 6.9%, rgba(0,0,0,0.069) 10.3%, rgba(0,0,0,0.145) 13.7%, rgba(0,0,0,0.246) 17.1%, rgba(0,0,0,0.368) 20.6%, rgba(0,0,0,0.500) 24.0%, rgba(0,0,0,0.632) 27.4%, rgba(0,0,0,0.754) 30.9%, rgba(0,0,0,0.855) 34.3%, rgba(0,0,0,0.931) 37.7%, rgba(0,0,0,0.977) 41.1%, rgba(0,0,0,0.997) 44.6%, rgba(0,0,0,1.000) 48.0%, rgba(0,0,0,1.000) 58.0%, rgba(0,0,0,0.997) 61.0%, rgba(0,0,0,0.977) 64.0%, rgba(0,0,0,0.931) 67.0%, rgba(0,0,0,0.855) 70.0%, rgba(0,0,0,0.754) 73.0%, rgba(0,0,0,0.632) 76.0%, rgba(0,0,0,0.500) 79.0%, rgba(0,0,0,0.368) 82.0%, rgba(0,0,0,0.246) 85.0%, rgba(0,0,0,0.145) 88.0%, rgba(0,0,0,0.069) 91.0%, rgba(0,0,0,0.023) 94.0%, rgba(0,0,0,0.003) 97.0%, rgba(0,0,0,0.000) 100.0%),
+      linear-gradient(to bottom, rgba(0,0,0,0.000) 0.0%, rgba(0,0,0,0.003) 1.7%, rgba(0,0,0,0.023) 3.4%, rgba(0,0,0,0.069) 5.1%, rgba(0,0,0,0.145) 6.9%, rgba(0,0,0,0.246) 8.6%, rgba(0,0,0,0.368) 10.3%, rgba(0,0,0,0.500) 12.0%, rgba(0,0,0,0.632) 13.7%, rgba(0,0,0,0.754) 15.4%, rgba(0,0,0,0.855) 17.1%, rgba(0,0,0,0.931) 18.9%, rgba(0,0,0,0.977) 20.6%, rgba(0,0,0,0.997) 22.3%, rgba(0,0,0,1.000) 24.0%, rgba(0,0,0,1.000) 76.0%, rgba(0,0,0,0.997) 77.7%, rgba(0,0,0,0.977) 79.4%, rgba(0,0,0,0.931) 81.1%, rgba(0,0,0,0.855) 82.9%, rgba(0,0,0,0.754) 84.6%, rgba(0,0,0,0.632) 86.3%, rgba(0,0,0,0.500) 88.0%, rgba(0,0,0,0.368) 89.7%, rgba(0,0,0,0.246) 91.4%, rgba(0,0,0,0.145) 93.1%, rgba(0,0,0,0.069) 94.9%, rgba(0,0,0,0.023) 96.6%, rgba(0,0,0,0.003) 98.3%, rgba(0,0,0,0.000) 100.0%);
+    mask-image:
+      linear-gradient(to right, rgba(0,0,0,0.000) 0.0%, rgba(0,0,0,0.003) 3.4%, rgba(0,0,0,0.023) 6.9%, rgba(0,0,0,0.069) 10.3%, rgba(0,0,0,0.145) 13.7%, rgba(0,0,0,0.246) 17.1%, rgba(0,0,0,0.368) 20.6%, rgba(0,0,0,0.500) 24.0%, rgba(0,0,0,0.632) 27.4%, rgba(0,0,0,0.754) 30.9%, rgba(0,0,0,0.855) 34.3%, rgba(0,0,0,0.931) 37.7%, rgba(0,0,0,0.977) 41.1%, rgba(0,0,0,0.997) 44.6%, rgba(0,0,0,1.000) 48.0%, rgba(0,0,0,1.000) 58.0%, rgba(0,0,0,0.997) 61.0%, rgba(0,0,0,0.977) 64.0%, rgba(0,0,0,0.931) 67.0%, rgba(0,0,0,0.855) 70.0%, rgba(0,0,0,0.754) 73.0%, rgba(0,0,0,0.632) 76.0%, rgba(0,0,0,0.500) 79.0%, rgba(0,0,0,0.368) 82.0%, rgba(0,0,0,0.246) 85.0%, rgba(0,0,0,0.145) 88.0%, rgba(0,0,0,0.069) 91.0%, rgba(0,0,0,0.023) 94.0%, rgba(0,0,0,0.003) 97.0%, rgba(0,0,0,0.000) 100.0%),
+      linear-gradient(to bottom, rgba(0,0,0,0.000) 0.0%, rgba(0,0,0,0.003) 1.7%, rgba(0,0,0,0.023) 3.4%, rgba(0,0,0,0.069) 5.1%, rgba(0,0,0,0.145) 6.9%, rgba(0,0,0,0.246) 8.6%, rgba(0,0,0,0.368) 10.3%, rgba(0,0,0,0.500) 12.0%, rgba(0,0,0,0.632) 13.7%, rgba(0,0,0,0.754) 15.4%, rgba(0,0,0,0.855) 17.1%, rgba(0,0,0,0.931) 18.9%, rgba(0,0,0,0.977) 20.6%, rgba(0,0,0,0.997) 22.3%, rgba(0,0,0,1.000) 24.0%, rgba(0,0,0,1.000) 76.0%, rgba(0,0,0,0.997) 77.7%, rgba(0,0,0,0.977) 79.4%, rgba(0,0,0,0.931) 81.1%, rgba(0,0,0,0.855) 82.9%, rgba(0,0,0,0.754) 84.6%, rgba(0,0,0,0.632) 86.3%, rgba(0,0,0,0.500) 88.0%, rgba(0,0,0,0.368) 89.7%, rgba(0,0,0,0.246) 91.4%, rgba(0,0,0,0.145) 93.1%, rgba(0,0,0,0.069) 94.9%, rgba(0,0,0,0.023) 96.6%, rgba(0,0,0,0.003) 98.3%, rgba(0,0,0,0.000) 100.0%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  .clip { right: calc(var(--edge) - 20px); left: auto; }
+  #scene-2 .clip {
+    left: calc(var(--edge) - 20px); right: auto;
+    -webkit-mask-image:
+      linear-gradient(to left, rgba(0,0,0,0.000) 0.0%, rgba(0,0,0,0.003) 3.4%, rgba(0,0,0,0.023) 6.9%, rgba(0,0,0,0.069) 10.3%, rgba(0,0,0,0.145) 13.7%, rgba(0,0,0,0.246) 17.1%, rgba(0,0,0,0.368) 20.6%, rgba(0,0,0,0.500) 24.0%, rgba(0,0,0,0.632) 27.4%, rgba(0,0,0,0.754) 30.9%, rgba(0,0,0,0.855) 34.3%, rgba(0,0,0,0.931) 37.7%, rgba(0,0,0,0.977) 41.1%, rgba(0,0,0,0.997) 44.6%, rgba(0,0,0,1.000) 48.0%, rgba(0,0,0,1.000) 58.0%, rgba(0,0,0,0.997) 61.0%, rgba(0,0,0,0.977) 64.0%, rgba(0,0,0,0.931) 67.0%, rgba(0,0,0,0.855) 70.0%, rgba(0,0,0,0.754) 73.0%, rgba(0,0,0,0.632) 76.0%, rgba(0,0,0,0.500) 79.0%, rgba(0,0,0,0.368) 82.0%, rgba(0,0,0,0.246) 85.0%, rgba(0,0,0,0.145) 88.0%, rgba(0,0,0,0.069) 91.0%, rgba(0,0,0,0.023) 94.0%, rgba(0,0,0,0.003) 97.0%, rgba(0,0,0,0.000) 100.0%),
+      linear-gradient(to bottom, rgba(0,0,0,0.000) 0.0%, rgba(0,0,0,0.003) 1.7%, rgba(0,0,0,0.023) 3.4%, rgba(0,0,0,0.069) 5.1%, rgba(0,0,0,0.145) 6.9%, rgba(0,0,0,0.246) 8.6%, rgba(0,0,0,0.368) 10.3%, rgba(0,0,0,0.500) 12.0%, rgba(0,0,0,0.632) 13.7%, rgba(0,0,0,0.754) 15.4%, rgba(0,0,0,0.855) 17.1%, rgba(0,0,0,0.931) 18.9%, rgba(0,0,0,0.977) 20.6%, rgba(0,0,0,0.997) 22.3%, rgba(0,0,0,1.000) 24.0%, rgba(0,0,0,1.000) 76.0%, rgba(0,0,0,0.997) 77.7%, rgba(0,0,0,0.977) 79.4%, rgba(0,0,0,0.931) 81.1%, rgba(0,0,0,0.855) 82.9%, rgba(0,0,0,0.754) 84.6%, rgba(0,0,0,0.632) 86.3%, rgba(0,0,0,0.500) 88.0%, rgba(0,0,0,0.368) 89.7%, rgba(0,0,0,0.246) 91.4%, rgba(0,0,0,0.145) 93.1%, rgba(0,0,0,0.069) 94.9%, rgba(0,0,0,0.023) 96.6%, rgba(0,0,0,0.003) 98.3%, rgba(0,0,0,0.000) 100.0%);
+    mask-image:
+      linear-gradient(to left, rgba(0,0,0,0.000) 0.0%, rgba(0,0,0,0.003) 3.4%, rgba(0,0,0,0.023) 6.9%, rgba(0,0,0,0.069) 10.3%, rgba(0,0,0,0.145) 13.7%, rgba(0,0,0,0.246) 17.1%, rgba(0,0,0,0.368) 20.6%, rgba(0,0,0,0.500) 24.0%, rgba(0,0,0,0.632) 27.4%, rgba(0,0,0,0.754) 30.9%, rgba(0,0,0,0.855) 34.3%, rgba(0,0,0,0.931) 37.7%, rgba(0,0,0,0.977) 41.1%, rgba(0,0,0,0.997) 44.6%, rgba(0,0,0,1.000) 48.0%, rgba(0,0,0,1.000) 58.0%, rgba(0,0,0,0.997) 61.0%, rgba(0,0,0,0.977) 64.0%, rgba(0,0,0,0.931) 67.0%, rgba(0,0,0,0.855) 70.0%, rgba(0,0,0,0.754) 73.0%, rgba(0,0,0,0.632) 76.0%, rgba(0,0,0,0.500) 79.0%, rgba(0,0,0,0.368) 82.0%, rgba(0,0,0,0.246) 85.0%, rgba(0,0,0,0.145) 88.0%, rgba(0,0,0,0.069) 91.0%, rgba(0,0,0,0.023) 94.0%, rgba(0,0,0,0.003) 97.0%, rgba(0,0,0,0.000) 100.0%),
+      linear-gradient(to bottom, rgba(0,0,0,0.000) 0.0%, rgba(0,0,0,0.003) 1.7%, rgba(0,0,0,0.023) 3.4%, rgba(0,0,0,0.069) 5.1%, rgba(0,0,0,0.145) 6.9%, rgba(0,0,0,0.246) 8.6%, rgba(0,0,0,0.368) 10.3%, rgba(0,0,0,0.500) 12.0%, rgba(0,0,0,0.632) 13.7%, rgba(0,0,0,0.754) 15.4%, rgba(0,0,0,0.855) 17.1%, rgba(0,0,0,0.931) 18.9%, rgba(0,0,0,0.977) 20.6%, rgba(0,0,0,0.997) 22.3%, rgba(0,0,0,1.000) 24.0%, rgba(0,0,0,1.000) 76.0%, rgba(0,0,0,0.997) 77.7%, rgba(0,0,0,0.977) 79.4%, rgba(0,0,0,0.931) 81.1%, rgba(0,0,0,0.855) 82.9%, rgba(0,0,0,0.754) 84.6%, rgba(0,0,0,0.632) 86.3%, rgba(0,0,0,0.500) 88.0%, rgba(0,0,0,0.368) 89.7%, rgba(0,0,0,0.246) 91.4%, rgba(0,0,0,0.145) 93.1%, rgba(0,0,0,0.069) 94.9%, rgba(0,0,0,0.023) 96.6%, rgba(0,0,0,0.003) 98.3%, rgba(0,0,0,0.000) 100.0%);
+  }
+  .fade {
+    background:
+      linear-gradient(to right, rgba(20,17,15,.74) 0%, rgba(20,17,15,.74) 14%, rgba(20,17,15,0.719) 19.8%, rgba(20,17,15,0.663) 25.6%, rgba(20,17,15,0.580) 31.4%, rgba(20,17,15,0.480) 37.2%, rgba(20,17,15,0.370) 43.0%, rgba(20,17,15,0.260) 48.8%, rgba(20,17,15,0.160) 54.6%, rgba(20,17,15,0.077) 60.4%, rgba(20,17,15,0.021) 66.2%, rgba(20,17,15,0.000) 72.0%, rgba(20,17,15,0) 100%),
+      linear-gradient(to bottom, rgba(20,17,15,.28), rgba(20,17,15,0) 22%, rgba(20,17,15,0) 78%, rgba(20,17,15,.34)) !important;
+  }
+  #scene-2 .fade {
+    background:
+      linear-gradient(to left, rgba(20,17,15,.74) 0%, rgba(20,17,15,.74) 14%, rgba(20,17,15,0.719) 19.8%, rgba(20,17,15,0.663) 25.6%, rgba(20,17,15,0.580) 31.4%, rgba(20,17,15,0.480) 37.2%, rgba(20,17,15,0.370) 43.0%, rgba(20,17,15,0.260) 48.8%, rgba(20,17,15,0.160) 54.6%, rgba(20,17,15,0.077) 60.4%, rgba(20,17,15,0.021) 66.2%, rgba(20,17,15,0.000) 72.0%, rgba(20,17,15,0) 100%),
+      linear-gradient(to bottom, rgba(20,17,15,.28), rgba(20,17,15,0) 22%, rgba(20,17,15,0) 78%, rgba(20,17,15,.34)) !important;
+  }
+  .words, #scene-2 .words, .s3 .words, .foot { right: calc(var(--edge) - 20px + var(--pw) * .8 + var(--gap)); }
+  #scene-2 .words { left: calc(var(--edge) - 20px + var(--pw) * .8 + var(--gap)); right: var(--edge); }
+  .foot { border-top-color: rgba(240,196,140,.22); }
+  .next { left: calc((var(--edge) + 100% - var(--edge) - var(--pw) * .8 - var(--gap)) / 2); }
+  #scene-2 .next { left: calc((var(--edge) + var(--pw) * .8 + var(--gap) + 100% - var(--edge)) / 2); }
+}
+
+/* Fine film grain over each scene on desktop: breaks up faint lines and banding in the dark fades */
+@media (min-width: 1024px) and (orientation: landscape) {
+  .scene::after {
+    content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 240px 240px;
+    opacity: .07;
+  }
+}

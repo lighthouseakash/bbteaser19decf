@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "consentText": "I agree that Bastian Beachfront Suites and Lighthouse Luxury can review my request using public and verified sources, and contact me about my invitation. My details stay private and are never sold.",
+  "consentText": "I agree that Beachfront and Lighthouse Luxury can review my request using public and verified sources, and contact me about my invitation. My details stay private and are never sold.",
   "nightPhoto": {
     "name": "night",
     "w": "media/photo-night-w.webp",
@@ -9,14 +9,14 @@
     "pt": "52% 55%"
   },
   "cards": [
-    {"id": "home", "title": "Let’s start with home.", "section": "personal", "keys": ["residence", "city"]},
-    {"id": "you", "title": "A little about you.", "section": "personal", "keys": ["name", "mobile", "email", "dob"]},
-    {"id": "identity", "title": "Just so we know it’s you.", "section": "personal", "keys": ["nationality"]},
-    {"id": "family", "title": "Your family.", "section": "personal", "keys": ["marital", "kids"]},
-    {"id": "circle", "title": "Your circle.", "section": "social", "keys": ["instagram", "linkedin", "clubs"]},
-    {"id": "work", "title": "What you do.", "section": "professional", "keys": ["occupation"]},
-    {"id": "nights", "title": "Your nights out.", "section": "lifestyle", "keys": ["goingOut", "partyTravel", "places", "festivals"]},
-    {"id": "glass", "title": "Raise a glass.", "section": "lifestyle", "kicker": "Last step", "keys": ["drinks", "labels", "consent"]}
+    {"id": "home", "title": "Start with *home*.", "section": "personal", "keys": ["residence", "city"]},
+    {"id": "you", "title": "Now, *you*.", "section": "personal", "keys": ["name", "mobile", "email", "dob"]},
+    {"id": "identity", "title": "Just so we know it’s *you*.", "section": "personal", "keys": ["nationality"]},
+    {"id": "family", "title": "Your *family*.", "section": "personal", "keys": ["marital", "kids"]},
+    {"id": "circle", "title": "Your *circle*.", "section": "social", "keys": ["instagram", "linkedin", "clubs"]},
+    {"id": "work", "title": "What you *do*.", "section": "professional", "keys": ["occupation"]},
+    {"id": "nights", "title": "Your *nights* out.", "section": "lifestyle", "keys": ["goingOut", "partyTravel", "places", "festivals"]},
+    {"id": "glass", "title": "Raise a *glass*.", "section": "lifestyle", "kicker": "Last step", "keys": ["drinks", "labels", "consent"]}
   ],
   "lists": {
     "countries": ["India", "United Arab Emirates", "United Kingdom", "United States", "Singapore", "Hong Kong", "Switzerland", "France", "Italy", "Germany", "Monaco", "Spain", "Portugal", "Netherlands", "Ireland", "Sweden", "Canada", "Australia", "New Zealand", "Saudi Arabia", "Qatar", "Kuwait", "Oman", "Bahrain", "Japan", "China", "Indonesia", "Thailand", "Malaysia", "Sri Lanka", "Nepal", "Bangladesh", "Mauritius", "South Africa", "Kenya", "Other"],
@@ -105,8 +105,7 @@
         {
           "key": "residence",
           "label": "Country",
-          "q": "First things first, where’s home?",
-          "hint": "So we get the details right for you.",
+          "q": "Where’s home?",
           "type": "single",
           "clears": ["city", "cityOther"],
           "resetsPhone": true,
@@ -174,7 +173,7 @@
           "label": "Mobile",
           "q": "Lovely to meet you, {firstName}. Best number for you?",
           "qFallback": "Best number to reach you?",
-          "hint": "Only to get in touch about your invitation.",
+          "hint": "Only for your invitation.",
           "type": "phone",
           "note": "Country code set from where they live"
         },
@@ -376,7 +375,7 @@
           "key": "clubs",
           "label": "Clubs",
           "q": "Which clubs are you part of?",
-          "hint": "Pick all that apply.",
+          "hint": "Pick any.",
           "type": "multi",
           "none": "None",
           "note": "Local clubs change with country; global clubs always show",
@@ -404,7 +403,7 @@
           "key": "occupation",
           "label": "What they do",
           "q": "What do you do?",
-          "hint": "Pick the one that fits best.",
+          "hint": "Pick the closest.",
           "type": "single",
           "options": [
             {
