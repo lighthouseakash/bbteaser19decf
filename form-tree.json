@@ -8,6 +8,16 @@
     "p": "55% 55%",
     "pt": "52% 55%"
   },
+  "cards": [
+    {"id": "home", "title": "Let’s start with home.", "section": "personal", "keys": ["residence", "city"]},
+    {"id": "you", "title": "A little about you.", "section": "personal", "keys": ["name", "mobile", "email", "dob"]},
+    {"id": "identity", "title": "Just so we know it’s you.", "section": "personal", "keys": ["nationality"]},
+    {"id": "family", "title": "Your family.", "section": "personal", "keys": ["marital", "kids"]},
+    {"id": "circle", "title": "Your circle.", "section": "social", "keys": ["instagram", "linkedin", "clubs"]},
+    {"id": "work", "title": "What you do.", "section": "professional", "keys": ["occupation"]},
+    {"id": "nights", "title": "Your nights out.", "section": "lifestyle", "keys": ["goingOut", "partyTravel", "places", "festivals"]},
+    {"id": "glass", "title": "Raise a glass.", "section": "lifestyle", "kicker": "Last step", "keys": ["drinks", "labels", "consent"]}
+  ],
   "lists": {
     "countries": ["India", "United Arab Emirates", "United Kingdom", "United States", "Singapore", "Hong Kong", "Switzerland", "France", "Italy", "Germany", "Monaco", "Spain", "Portugal", "Netherlands", "Ireland", "Sweden", "Canada", "Australia", "New Zealand", "Saudi Arabia", "Qatar", "Kuwait", "Oman", "Bahrain", "Japan", "China", "Indonesia", "Thailand", "Malaysia", "Sri Lanka", "Nepal", "Bangladesh", "Mauritius", "South Africa", "Kenya", "Other"],
     "codes": [

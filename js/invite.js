@@ -16,6 +16,8 @@ const API_BASE = window.INVITE_API_BASE || '';
   var TREE = null;          // form-tree.json, once loaded
   var treeLoading = null;
   var A;                    // shortcut for S.answers, kept in sync by setAnswers()
+  var CUR = null;           // the card on screen (an entry of TREE.cards)
+  var nameTimer = null;
 
   var S = {
     answers: {}, cardKey: null, view: 'cover', status: 'in_progress',
@@ -50,11 +52,39 @@ const API_BASE = window.INVITE_API_BASE || '';
     if (!treeLoading) {
       treeLoading = fetch('form-tree.json', { cache: 'no-cache' })
         .then(function (r) { if (!r.ok) throw new Error('form-tree.json ' + r.status); return r.json(); })
-        .then(function (t) { TREE = t; return t; })
+        .then(function (t) { prepare(t); TREE = t; return t; })
         .catch(function (e) { treeLoading = null; throw e; });   // so the next open tries again
     }
     return treeLoading;
   }
+
+  // Groups the questions into cards. TREE.cards is a list of { id, title, section, kicker?, photo?, keys:[…] };
+  // each key is a top-level question (its follow-ups come along); "consent" is the closing question.
+  function prepare(t) {
+    var by = {}, secs = {};
+    t.sections.forEach(function (s) { secs[s.id] = s; s.nodes.forEach(function (n) { by[n.key] = n; }); });
+    by[t.last.key] = t.last;
+    if (!t.cards) {
+      t.cards = t.sections.map(function (s, i) {
+        var keys = s.nodes.map(function (n) { return n.key; });
+        if (i === t.sections.length - 1) keys.push(t.last.key);
+        return { id: s.id, title: s.name, section: s.id, keys: keys };
+      });
+    }
+    t.legacy = {};   // a question key (as an older draft stored it) → the card that holds it
+    function deep(c, nodes) {
+      (nodes || []).forEach(function (n) {
+        t.legacy[n.key] = c.id; t.legacy[n.key + 'Other'] = c.id;
+        if (Array.isArray(n.options)) n.options.forEach(function (x) { if (x && x.next) deep(c, x.next); });
+      });
+    }
+    t.cards.forEach(function (c) {
+      c.nodes = (c.keys || []).map(function (k) { return by[k]; }).filter(Boolean);
+      c.sec = secs[c.section] || t.sections[0];
+      deep(c, c.nodes);
+    });
+  }
+  function photoOf(c) { return c.photo || c.sec.photo; }
 
   // Conditions: { key, in:[…] } { key, truthy:true } { key, anyIn:[…] } { not:{…} }
   function test(c) {
@@ -127,14 +157,13 @@ const API_BASE = window.INVITE_API_BASE || '';
   var shown = function (n) { return test(n.when); };
   function picked(n) { return isSingle(n) ? optionsOf(n).filter(function (x) { return x.value === A[n.key]; })[0] : null; }
 
-  // The cards a person's answers have opened, depth first.
-  function active(nodes) {
-    var out = [];
+  // The questions a card shows right now, depth first: each question, then the follow-up its answer opened.
+  function flat(nodes, depth, out) {
     (nodes || []).forEach(function (n) {
       if (!shown(n)) return;
-      out.push(n);
+      out.push({ node: n, depth: depth });
       var p = picked(n);
-      if (p && p.next) out = out.concat(active(p.next));
+      if (p && p.next) flat(p.next, depth + 1, out);
     });
     return out;
   }
@@ -168,20 +197,17 @@ const API_BASE = window.INVITE_API_BASE || '';
       default: return typeof v === 'string' ? v.trim().length > 0 : !!v;
     }
   }
-  // This person's own list of cards, in order, given what they have answered so far.
-  function pathOf() {
-    var out = [], secs = TREE.sections;
-    secs.forEach(function (sec) { active(sec.nodes).forEach(function (n) { out.push({ node: n, sec: sec }); }); });
-    out.push({ node: TREE.last, sec: secs[secs.length - 1] });
-    return out;
-  }
-  function locate(P) {
-    var i = -1;
-    P.forEach(function (c, k) { if (i < 0 && c.node.key === S.cardKey) i = k; });
-    if (i < 0) { P.forEach(function (c, k) { if (i < 0 && !answered(c.node)) i = k; }); if (i < 0) i = 0; }
+  // Index of the card to show: the saved one (a card id, or a question key from an older draft), else the first one with nothing answered.
+  function locate() {
+    var cs = TREE.cards, id = S.cardKey, i = -1;
+    if (id && !cs.some(function (c) { return c.id === id; })) id = TREE.legacy[id];
+    cs.forEach(function (c, k) { if (i < 0 && c.id === id) i = k; });
+    if (i < 0) { cs.forEach(function (c, k) { if (i < 0 && !c.nodes.some(answered)) i = k; }); if (i < 0) i = 0; }
     return i;
   }
   function hasAnswers() { return Object.keys(A).length > 0; }
+  // Something to come back to: an answer, or a card past the first.
+  function hasProgress() { return hasAnswers() || (!!S.cardKey && !!TREE && locate() > 0); }
 
   /* ================= Photo behind the card ================= */
 
@@ -203,7 +229,7 @@ const API_BASE = window.INVITE_API_BASE || '';
   var preloaded = false;
   function preload() {
     if (preloaded || !TREE) return; preloaded = true;
-    [TREE.nightPhoto].concat(TREE.sections.map(function (s) { return s.photo; })).forEach(function (i) { var im = new Image(); im.src = srcOf(i); });
+    [TREE.nightPhoto].concat(TREE.cards.map(photoOf)).forEach(function (i) { var im = new Image(); im.src = srcOf(i); });
   }
 
   /* ================= Saving ================= */
@@ -287,17 +313,16 @@ const API_BASE = window.INVITE_API_BASE || '';
     root.scrollTop = 0;
   }
 
-  // RULE 1: Back and Continue always move from the card on screen (fromKey), never from a stored position.
+  // RULE 1: Back and Continue always move from the card on screen (fromKey is its id), never from a stored position.
   function go(fromKey, dir) {
-    clearTimeout(S.timer);
-    var P = pathOf();
-    var i = -1;
-    P.forEach(function (c, k) { if (c.node.key === fromKey) i = k; });
-    if (i < 0) i = locate(P);
+    clearTimeout(S.timer); clearTimeout(nameTimer);
+    var cs = TREE.cards, i = -1;
+    cs.forEach(function (c, k) { if (c.id === fromKey) i = k; });
+    if (i < 0) i = locate();
     var j = i + dir;
     if (j < 0) { S.view = 'cover'; S.cardKey = fromKey; }
-    else if (j >= P.length) { finish(fromKey); return; }
-    else { S.cardKey = P[j].node.key; S.view = 'sheet'; }
+    else if (j >= cs.length) { finish(fromKey); return; }
+    else { S.cardKey = cs[j].id; S.view = 'sheet'; }
     save(true);
     show();
   }
@@ -333,7 +358,7 @@ const API_BASE = window.INVITE_API_BASE || '';
     if (!TREE) return;
     if (S.status === 'completed') return renderNight('done');
     if (S.view === 'sheet') return renderCard();
-    return renderNight(hasAnswers() ? 'back' : 'cover');
+    return renderNight(hasProgress() ? 'back' : 'cover');
   }
 
   // After a redraw the old focus is gone; keep it inside the overlay.
@@ -342,20 +367,21 @@ const API_BASE = window.INVITE_API_BASE || '';
     if (S.open && (!f || f === document.body || !root.contains(f))) root.focus({ preventScroll: true });
   }
 
+  var WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
   function renderNight(kind) {
     setBg(TREE.nightPhoto);
-    var P = pathOf(), left = P.length - locate(P), name = firstName();
+    var left = TREE.cards.length - locate(), name = firstName();
     var done = kind === 'done';
     var card = {
       cover: '<div class="seal" aria-hidden="true">B</div>' +
         '<p class="kicker">By invitation only</p>' +
         '<h1>Request an invite.</h1>' +
         '<p class="lead">Bastian Beachfront Suites is an invite-only club. Tell us a little about yourself, and we’ll be in touch.</p>' +
-        '<div class="acts">' + luxHTML('go', 'REQUEST AN INVITE', 'wide') + '<p class="fine">About two minutes, one question at a time. Your details stay private.</p></div>',
+        '<div class="acts">' + luxHTML('go', 'REQUEST AN INVITE', 'wide') + '<p class="fine">About two minutes, in eight short steps. Your details stay private.</p></div>',
       back: '<div class="seal" aria-hidden="true">B</div>' +
         '<p class="kicker">Welcome back' + (name ? ', ' + esc(name) : '') + '</p>' +
         '<h1>Pick up where you left off.</h1>' +
-        '<p class="lead">Your answers are saved. ' + (left > 1 ? left + ' quick questions to go.' : 'Just one step to go.') + '</p>' +
+        '<p class="lead">Your answers are saved. ' + (left > 1 ? (WORDS[left] || left) + ' short steps to go.' : 'Just one step to go.') + '</p>' +
         '<div class="acts">' + luxHTML('go', 'CONTINUE', 'wide') + '<button type="button" class="textbtn" id="restart">Start over</button></div>',
       done: '<div class="seal" aria-hidden="true">B</div>' +
         '<p class="kicker">Request received</p>' +
@@ -374,7 +400,7 @@ const API_BASE = window.INVITE_API_BASE || '';
     var g = $('go');
     if (g) g.addEventListener('click', function () {
       preload();
-      var P2 = pathOf(); S.cardKey = P2[locate(P2)].node.key;
+      S.cardKey = TREE.cards[locate()].id;
       S.view = 'sheet'; save(true); show();
     });
     var r = $('restart'); if (r) r.addEventListener('click', startOver);
@@ -382,40 +408,105 @@ const API_BASE = window.INVITE_API_BASE || '';
   }
 
   function renderCard() {
-    var P = pathOf(), i = locate(P), c = P[i], n = c.node, key = n.key, last = i === P.length - 1;
-    S.cardKey = key;
-    setBg(c.sec.photo);
-    var left = P.length - i;
-    var time = left <= 3 ? 'Almost there' : 'About ' + Math.max(1, Math.round(left * 5 / 60)) + ' min left';
-    var hint = hintOf(n);
+    var cs = TREE.cards, i = locate(), c = cs[i], last = i === cs.length - 1;
+    S.cardKey = c.id; CUR = c;
+    setBg(photoOf(c));
+    var left = cs.length - i;
+    var time = left <= 2 ? 'Almost there' : 'About ' + Math.max(1, Math.round(left * 0.28)) + ' min left';
     app.innerHTML = '<section class="screen">' +
       '<div class="tb">' +
         '<button type="button" class="rb" id="back" aria-label="Back">' + ICON.back + '</button>' +
         '<span class="mark">Bastian Beachfront Suites</span>' +
         '<button type="button" class="rb" id="close" aria-label="Save and close">' + ICON.close + '</button>' +
       '</div>' +
-      '<div class="card ' + (S.inVT || calm() ? '' : 'enter') + '" role="group" aria-labelledby="q">' +
-        '<div class="ctop"><p class="kicker">' + esc(c.sec.kicker) + '</p><span class="left">' + time + '</span></div>' +
-        '<div class="bar" aria-hidden="true"><i style="width:' + Math.max(3, Math.round(100 * i / P.length)) + '%"></i></div>' +
-        '<h1 class="q" id="q" tabindex="-1">' + esc(qOf(n)) + '</h1>' +
-        (hint ? '<p class="hint">' + esc(hint) + '</p>' : '') +
-        '<div class="ans" id="ans"></div>' +
+      '<div class="card sheet ' + (S.inVT || calm() ? '' : 'enter') + '" role="group" aria-labelledby="q" data-card="' + esc(c.id) + '">' +
+        '<div class="ctop"><p class="kicker">' + esc(c.kicker || c.sec.kicker) + '</p><span class="left">' + time + '</span></div>' +
+        '<div class="bar" aria-hidden="true"><i style="width:' + Math.max(3, Math.round(100 * i / cs.length)) + '%"></i></div>' +
+        '<h1 class="q" id="q" tabindex="-1">' + esc(c.title) + '</h1>' +
+        '<div class="qs" id="qs"></div>' +
         '<div class="acts">' + luxHTML('next', last ? 'REQUEST AN INVITE' : 'CONTINUE', 'wide') + '<p class="note" id="note" role="alert"></p></div>' +
       '</div></section>';
     // Buttons are wired before the answers are drawn, so they always work.
-    $('back').addEventListener('click', function () { go(key, -1); });
+    var id = c.id;
+    $('back').addEventListener('click', function () { go(id, -1); });
     $('close').addEventListener('click', closeCard);
-    $('next').addEventListener('click', function () { go(key, 1); });
-    try { $('ans').appendChild(field(n)); } catch (e) { console.error('[invite]', e); }
-    if (fine()) { var f = $('ans').querySelector('input:not([type=checkbox]),select'); if (f) f.focus({ preventScroll: true }); }
+    $('next').addEventListener('click', function () { go(id, 1); });
+    try { sync(false); } catch (e) { console.error('[invite]', e); }
+    var f = fine() && $('qs').querySelector('input:not([type=checkbox]),select');
+    if (f) f.focus({ preventScroll: true }); else $('q').focus({ preventScroll: true });
     keepFocus();
+  }
+
+  /* ---- Question blocks: one per visible question; follow-ups appear below their parent as answers come in ---- */
+
+  function sigOf(n) { return n.key + '|' + n.q; }
+  // What decides whether a question's controls must be drawn again (the choices on offer, or the phone code).
+  function fieldSig(n) {
+    switch (n.type) {
+      case 'single': case 'singleOrText': case 'select': return JSON.stringify(optionsOf(n).map(function (x) { return x.value; }));
+      case 'multi': return JSON.stringify(groupsOf(n));
+      case 'phone': return (A.mobile && A.mobile.number) ? 'n' : codeFor();
+      default: return '';
+    }
+  }
+  function setText(el, t) { if (el.textContent !== t) el.textContent = t; }
+  function makeBlock(n) {
+    var el = document.createElement('section');
+    el.className = 'qb'; el.dataset.q = n.key; el._sig = sigOf(n);
+    el.setAttribute('role', 'group'); el.setAttribute('aria-labelledby', 'qh-' + n.key);
+    el.innerHTML = '<h2 class="qh" id="qh-' + n.key + '"></h2><p class="hint" hidden></p><div class="ans"></div>';
+    return el;
+  }
+  function refresh(el, it) {
+    var n = it.node;
+    el.classList.toggle('sub', it.depth > 0);
+    setText(el.querySelector('.qh'), qOf(n));
+    var h = hintOf(n), hp = el.querySelector('.hint');
+    setText(hp, h); hp.hidden = !h;
+    var fs = fieldSig(n);
+    if (fs !== el._fs) {
+      el._fs = fs;
+      var ans = el.querySelector('.ans');
+      ans.innerHTML = '';
+      try { ans.appendChild(field(n)); } catch (e) { console.error('[invite]', e); }
+    }
+  }
+  // Brings the card's questions in line with the answers: adds, removes and updates blocks without touching the ones that stay.
+  function sync(userAction) {
+    var host = $('qs');
+    if (!host || !CUR) return;
+    var items = [];
+    CUR.nodes.forEach(function (n) { flat([n], 0, items); });
+    var want = {}, have = {}, fresh = [];
+    items.forEach(function (it) { want[sigOf(it.node)] = 1; });
+    Array.prototype.slice.call(host.children).forEach(function (el) { if (want[el._sig]) have[el._sig] = el; else host.removeChild(el); });
+    items.forEach(function (it, idx) {
+      var sig = sigOf(it.node), el = have[sig];
+      if (!el) { el = makeBlock(it.node); if (userAction) el.classList.add('in'); fresh.push(el); }
+      refresh(el, it);
+      if (host.children[idx] !== el) host.insertBefore(el, host.children[idx] || null);
+    });
+    // A new question that landed off screen is brought into view, gently; nothing above it moves.
+    if (userAction && fresh.length) fresh[0].scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
   }
 
   /* ================= Answer controls ================= */
 
-  function setAnswer(k, v) { A[k] = v; S.answeredHere = true; save(false); }
-  function onEnter(el, key) {
-    el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(key, 1); } });
+  function setAnswer(k, v) {
+    A[k] = v; S.answeredHere = true; save(false);
+    // the name question's follow-ups read the first name, so let a half-typed name settle first
+    if (k === 'name') { clearTimeout(nameTimer); nameTimer = setTimeout(function () { sync(false); }, 500); }
+    else sync(true);
+  }
+  // Enter moves to the next field on the card (the Continue button after the last one); it never skips the card.
+  function onEnter(el) {
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      var all = Array.prototype.filter.call($('qs').querySelectorAll('input:not([type=checkbox]),select'), function (x) { return !x.closest('[hidden]'); });
+      var nx = all[all.indexOf(el) + 1];
+      if (nx) nx.focus(); else { el.blur(); var b = $('next'); if (b) b.focus(); }
+    });
     el.addEventListener('focus', function () { if (!fine()) setTimeout(function () { el.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }); }, 350); });
   }
   function codeFor() {
@@ -437,12 +528,12 @@ const API_BASE = window.INVITE_API_BASE || '';
 
   function field(n) {
     var w = document.createElement('div');
-    var key = n.key, id = 'in-' + key;
+    var key = n.key, id = 'in-' + key, lab = 'qh-' + key;
 
     if (n.type === 'text') {
       var search = n.companySearch && API_BASE;
       w.innerHTML = (search ? '<div class="combo">' : '') +
-        '<input class="u" id="' + id + '" aria-labelledby="q" type="text" enterkeyhint="next" ' + (n.inputmode ? 'inputmode="' + n.inputmode + '" ' : '') +
+        '<input class="u" id="' + id + '" aria-labelledby="' + lab + '" type="text" enterkeyhint="next" ' + (n.inputmode ? 'inputmode="' + n.inputmode + '" ' : '') +
         'autocomplete="' + (n.autocomplete || 'off') + '" placeholder="' + esc(n.placeholder || '') + '" value="' + esc(A[key] || '') + '" ' + (n.upper ? 'autocapitalize="characters" spellcheck="false"' : '') + '>' +
         (search ? '</div>' : '') +
         (n.panToggle ? '<button type="button" class="textbtn linkish" id="nopan">I don’t have a PAN</button>' : '') +
@@ -450,41 +541,40 @@ const API_BASE = window.INVITE_API_BASE || '';
       var inp = w.querySelector('input');
       if (search) attachSearch(inp, n, w.querySelector('.combo'));
       inp.addEventListener('input', function () { if (n.upper) inp.value = inp.value.toUpperCase(); setAnswer(key, inp.value); });
-      onEnter(inp, key);
+      onEnter(inp);
       var np = w.querySelector('#nopan');
-      if (np) np.addEventListener('click', function () { A.noPan = true; S.answeredHere = true; S.cardKey = n.panToggle; save(true); show(); });
+      if (np) np.addEventListener('click', function () { A.noPan = true; S.answeredHere = true; save(true); sync(false); var f = $('in-' + n.panToggle); if (f) f.focus(); });
       var up = w.querySelector('#usepan');
-      if (up) up.addEventListener('click', function () { A.noPan = false; S.answeredHere = true; S.cardKey = n.panBack; save(true); show(); });
+      if (up) up.addEventListener('click', function () { A.noPan = false; S.answeredHere = true; save(true); sync(false); var f = $('in-' + n.panBack); if (f) f.focus(); });
     }
     else if (n.type === 'phone') {
-      var m = A.mobile && A.mobile.number ? A.mobile : { code: codeFor(), number: '' };
-      A.mobile = m;
+      var m = A.mobile && A.mobile.number ? A.mobile : { code: (A.mobile && A.mobile.code) || codeFor(), number: '' };
       w.innerHTML = '<div class="phone">' +
         '<select class="u" id="in-code" aria-label="Country code">' + TREE.lists.codes.map(function (x) { return '<option value="' + x[0] + '" ' + (m.code === x[0] ? 'selected' : '') + '>' + x[0] + ' ' + esc(x[1]) + '</option>'; }).join('') + '</select>' +
-        '<input class="u" id="' + id + '" aria-labelledby="q" type="tel" inputmode="tel" enterkeyhint="next" autocomplete="tel-national" placeholder="Number" value="' + esc(m.number || '') + '"></div>';
+        '<input class="u" id="' + id + '" aria-labelledby="' + lab + '" type="tel" inputmode="tel" enterkeyhint="next" autocomplete="tel-national" placeholder="Number" value="' + esc(m.number || '') + '"></div>';
       var code = w.querySelector('select'), num = w.querySelector('input');
       var upd = function () { setAnswer('mobile', { code: code.value, number: num.value }); };
-      code.addEventListener('change', upd); num.addEventListener('input', upd); onEnter(num, key);
+      code.addEventListener('change', upd); num.addEventListener('input', upd); onEnter(num);
     }
     else if (n.type === 'select') {
-      w.innerHTML = '<select class="u" id="' + id + '" aria-labelledby="q"><option value="">Choose</option>' +
+      w.innerHTML = '<select class="u" id="' + id + '" aria-labelledby="' + lab + '"><option value="">Choose</option>' +
         optionsOf(n).map(function (x) { return '<option ' + (A[key] === x.value ? 'selected' : '') + '>' + esc(x.value) + '</option>'; }).join('') + '</select>';
       var sel = w.querySelector('select');
       sel.addEventListener('change', function () { changed(n, sel.value); setAnswer(key, sel.value); });
     }
     else if (n.type === 'date') {
-      w.innerHTML = '<input class="u" id="' + id + '" aria-labelledby="q" type="date" max="' + new Date().toISOString().slice(0, 10) + '" min="1920-01-01" value="' + esc(A[key] || '') + '">';
+      w.innerHTML = '<input class="u" id="' + id + '" aria-labelledby="' + lab + '" type="date" max="' + new Date().toISOString().slice(0, 10) + '" min="1920-01-01" value="' + esc(A[key] || '') + '">';
       var di = w.querySelector('input');
-      di.addEventListener('change', function () { setAnswer(key, di.value); }); onEnter(di, key);
+      di.addEventListener('change', function () { setAnswer(key, di.value); }); onEnter(di);
     }
     else if (n.type === 'single' || n.type === 'singleOrText') {
       var cur = A[key] || '';
-      w.innerHTML = '<div class="chips" role="group" aria-labelledby="q">' + optionsOf(n).map(function (x) {
+      w.innerHTML = '<div class="chips" role="group" aria-labelledby="' + lab + '">' + optionsOf(n).map(function (x) {
         return '<button type="button" class="chip" data-v="' + esc(x.value) + '" aria-pressed="' + (cur === x.value) + '">' + esc(x.value) + '</button>';
       }).join('') + '</div>' +
         (n.type === 'singleOrText' ? '<div class="other" ' + (cur === 'Other' ? '' : 'hidden') + '><input class="u" id="in-' + key + 'Other" type="text" enterkeyhint="next" aria-label="' + esc(n.otherLabel || 'Other') + '" placeholder="' + esc(n.otherPlaceholder || '') + '" value="' + esc(A[key + 'Other'] || '') + '"></div>' : '');
       var oi = w.querySelector('.other input');
-      if (oi) { oi.addEventListener('input', function () { setAnswer(key + 'Other', oi.value); }); onEnter(oi, key); }
+      if (oi) { oi.addEventListener('input', function () { setAnswer(key + 'Other', oi.value); }); onEnter(oi); }
       w.querySelectorAll('.chip').forEach(function (b) {
         b.addEventListener('click', function () {
           var v = b.dataset.v;
@@ -493,15 +583,12 @@ const API_BASE = window.INVITE_API_BASE || '';
           if (A[key] !== v) { changed(n, v); setAnswer(key, v); }
           if (n.type === 'singleOrText' && v === 'Other') { w.querySelector('.other').hidden = false; oi.focus(); return; }
           if (oi) oi.parentElement.hidden = true;
-          // A single tap answers the card: move on after a beat.
-          clearTimeout(S.timer);
-          S.timer = setTimeout(function () { if (S.open && S.view === 'sheet' && S.cardKey === key) go(key, 1); }, calm() ? 120 : 340);
         });
       });
     }
     else if (n.type === 'multi') {
       var have = A[key] || [];
-      w.innerHTML = '<div role="group" aria-labelledby="q">' + groupsOf(n).map(function (g) {
+      w.innerHTML = '<div role="group" aria-labelledby="' + lab + '">' + groupsOf(n).map(function (g) {
         return (g.title ? '<p class="grp">' + esc(g.title) + '</p>' : (g.gap ? '<div class="gap"></div>' : '')) +
           '<div class="chips">' + g.options.map(function (v) { return '<button type="button" class="chip" data-v="' + esc(v) + '" aria-pressed="' + (have.indexOf(v) >= 0) + '">' + esc(v) + '</button>'; }).join('') + '</div>';
       }).join('') + '</div>';
@@ -600,10 +687,10 @@ const API_BASE = window.INVITE_API_BASE || '';
     document.body.classList.add('invite-open');
     lock();
     // Where to land: no answers → the first question; answers → Welcome back; completed → Thank you.
-    if (S.status !== 'completed' && !hasAnswers()) {
+    if (S.status !== 'completed' && !hasProgress()) {
       preload();
       S.view = 'sheet';
-      S.cardKey = pathOf()[0].node.key;
+      S.cardKey = TREE.cards[0].id;
     } else if (S.status !== 'completed') S.view = view === 'sheet' ? 'sheet' : 'cover';
     render();
     root.scrollTop = 0;

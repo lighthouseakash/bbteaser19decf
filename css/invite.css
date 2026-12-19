@@ -51,12 +51,13 @@
 #invite .kicker{margin:0;font-family:var(--sans);font-weight:600;font-size:12px;line-height:1.55;letter-spacing:.22em;text-transform:uppercase;color:var(--copper)}
 
 /* one screen */
-#invite .screen{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));padding-left:max(14px, env(safe-area-inset-left, 0px));padding-right:max(14px, env(safe-area-inset-right, 0px))}
+#invite .screen{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-start;gap:14px;padding-top:0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));padding-left:max(14px, env(safe-area-inset-left, 0px));padding-right:max(14px, env(safe-area-inset-right, 0px))}
 #invite .screen.center{justify-content:flex-start;gap:22px}
 #invite .mid{margin-block:auto;display:flex;flex-direction:column;gap:22px}
-#invite .tb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:auto}
-#invite .screen.center .tb{margin-bottom:0}
-#invite .mark{font-family:var(--sans);font-weight:600;font-size:11px;line-height:1.55;letter-spacing:.24em;text-transform:uppercase;color:var(--film-ink);text-shadow:0 0 2px rgba(0,0,0,.6),0 1px 14px rgba(0,0,0,.8);text-align:center}
+/* the top bar stays pinned while a tall card scrolls; a soft shade keeps the mark readable over the card */
+#invite .tb{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(14px + env(safe-area-inset-top,0px)) 0 8px}
+#invite .tb::before{content:"";position:absolute;z-index:-1;top:0;bottom:-22px;left:calc(-1 * max(14px, env(safe-area-inset-left, 0px)));right:calc(-1 * max(14px, env(safe-area-inset-right, 0px)));background:linear-gradient(rgba(20,26,33,.92),rgba(20,26,33,.7) 58%,rgba(20,26,33,0));pointer-events:none}
+#invite .mark{flex:1 1 auto;min-width:0;white-space:nowrap;font-family:var(--sans);font-weight:600;font-size:11px;line-height:1.55;letter-spacing:.24em;text-transform:uppercase;color:var(--film-ink);text-shadow:0 0 2px rgba(0,0,0,.6),0 1px 14px rgba(0,0,0,.8);text-align:center}
 #invite .rb{flex:0 0 auto;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--gold-line);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 8px 22px rgba(10,16,22,.22)}
 #invite .rb svg{width:18px;height:18px}
 #invite .rb-gap{flex:0 0 44px;width:44px;height:44px}
@@ -64,14 +65,28 @@
 /* the invitation card */
 #invite .card{position:relative;width:100%;max-width:600px;margin:0 auto;padding:22px 20px 20px;background:var(--card);border:1px solid var(--gold-line);color:var(--ink);box-shadow:0 30px 70px rgba(4,8,14,.38),0 6px 18px rgba(4,8,14,.2);view-transition-name:invite-card}
 #invite .card::before{content:"";position:absolute;inset:7px;border:1px solid var(--gold-soft);pointer-events:none}
+#invite .screen:not(.center) .card{margin-top:clamp(0px,calc(100dvh - 780px),64px)}
 #invite .ctop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 #invite .left{font-size:12px;color:var(--ink-3);white-space:nowrap}
 #invite .bar{height:2px;margin:12px 0 18px;background:var(--hair);overflow:hidden}
 #invite .bar i{display:block;height:100%;background:var(--copper);transition:width .6s cubic-bezier(.2,.7,.1,1)}
-#invite .q{margin:0;font-family:var(--serif);font-weight:500;font-size:clamp(31px,8.4vw,42px);line-height:1.06;letter-spacing:normal;color:var(--ink-deep);text-wrap:balance;outline:none}
+#invite .q{margin:0;font-family:var(--serif);font-weight:500;font-size:clamp(30px,8vw,38px);line-height:1.06;letter-spacing:normal;color:var(--ink-deep);text-wrap:balance;outline:none}
 #invite .hint{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--ink-2)}
 #invite .ans{margin-top:20px}
 #invite .acts{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:10px}
+
+/* a card holds several questions: each is a small serif sub-heading, its hint and its answer; follow-ups sit under their parent */
+#invite .qs{margin-top:24px;display:flex;flex-direction:column;gap:30px}
+#invite .qb{scroll-margin-top:84px;scroll-margin-bottom:116px}
+#invite .qb.sub{padding-left:16px;border-left:1px solid var(--gold-line)}
+#invite .qh{margin:0;font-family:var(--serif);font-weight:500;font-size:24px;line-height:1.14;letter-spacing:normal;color:var(--ink-deep);text-wrap:balance}
+#invite .qb.sub .qh{font-size:21px}
+#invite .qb .hint{margin:6px 0 0;font-size:14.5px;line-height:1.45;color:var(--ink-3)}
+#invite .qb .ans{margin-top:14px}
+#invite .qb.in{animation:invite-qin .4s ease both}
+@keyframes invite-qin{from{opacity:0}to{opacity:1}}
+#invite .card.sheet{padding-bottom:6px}
+#invite .card.sheet .acts{position:sticky;bottom:0;z-index:2;margin:6px -12px 0;padding:24px 12px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--card) 68%,rgba(251,249,244,0))}
 #invite .note{margin:0;font-size:13px;line-height:1.5;color:var(--copper);text-align:center}
 @media (prefers-reduced-motion:no-preference){
   #invite .card.enter{animation:invite-cardin .45s cubic-bezier(.2,.7,.1,1) both}
@@ -96,7 +111,7 @@
 #invite .grp{margin:18px 0 10px;font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.2;letter-spacing:normal;color:var(--gold-ink)}
 #invite .grp:first-child{margin-top:0}
 #invite .gap{height:12px}
-#invite .u{display:block;width:100%;min-height:54px;margin:0;padding:0 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font-size:21px;-webkit-appearance:none;appearance:none}
+#invite .u{display:block;width:100%;min-height:50px;margin:0;padding:0 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font-size:21px;-webkit-appearance:none;appearance:none}
 #invite .u::placeholder{color:var(--ink-3)}
 #invite .u:focus{outline:none;border-bottom-color:var(--ink);box-shadow:0 1px 0 0 var(--ink)}
 #invite select.u{background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);background-position:calc(100% - 14px) 55%,calc(100% - 8px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:30px;font-size:19px}
@@ -126,11 +141,17 @@
 #invite .legal b + b{margin-bottom:4px}
 
 @media (min-width:820px) and (min-height:600px){
-  #invite .screen{justify-content:center;padding-block:96px 40px}
-  #invite .tb{position:absolute;top:22px;left:max(28px, env(safe-area-inset-left, 0px));right:max(28px, env(safe-area-inset-right, 0px));margin:0}
+  #invite .screen{justify-content:flex-start;padding-block:92px 40px}
+  #invite .screen.center{justify-content:center}
+  #invite .tb{position:fixed;top:0;left:0;right:0;padding:22px max(28px, env(safe-area-inset-right, 0px)) 8px max(28px, env(safe-area-inset-left, 0px))}
+  #invite .tb::before{left:0;right:0}
+  #invite .screen:not(.center) .card{margin-top:0}
   #invite .card{padding:34px 44px 34px}
+  #invite .card.sheet{padding-bottom:6px}
+  #invite .card.sheet .acts{margin:6px -20px 0;padding:26px 20px 22px}
   #invite .invite{padding:52px 50px 44px}
   #invite .lux.wide{width:auto;min-width:280px}
 }
 @media (prefers-reduced-motion:reduce){#invite *,#invite *::before,#invite *::after{animation:none!important;transition:none!important}}
 #invite .note:empty{display:none}
+@media (max-width:400px){#invite .mark{font-size:10px;letter-spacing:.14em}#invite .card.sheet{padding-left:16px;padding-right:16px}}
