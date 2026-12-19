@@ -337,3 +337,95 @@ em { font-style: italic; color: var(--gold); }
   #scene-1 { animation: scene-in 800ms var(--ease) both; }
   @keyframes scene-in { from { opacity: 0; } to { opacity: 1; } }
 }
+
+
+/* ---------- Desktop split layout: clip in a portrait panel, words beside it, sides alternate ---------- */
+/* Bastian Beachfront · desktop split layout (landscape >=1024px only) */
+@media (min-width: 1024px) and (orientation: landscape) {
+  #scenes {
+    --edge: clamp(120px, 8vw, 160px);          /* clears sound button + dots */
+    --pv: clamp(36px, 5vh, 56px);              /* panel top/bottom inset */
+    --ph: calc(100dvh - 2 * var(--pv));
+    --pw: calc(var(--ph) * 480 / 848);
+    --gap: clamp(56px, 5vw, 110px);
+  }
+
+  .backdrop { filter: blur(44px) brightness(.4); }
+  .fade {
+    background:
+      radial-gradient(ellipse at 30% 50%, rgba(20,17,15,.0) 0%, rgba(20,17,15,.45) 100%),
+      linear-gradient(to bottom, rgba(20,17,15,.35), rgba(20,17,15,.2) 50%, rgba(20,17,15,.45)) !important;
+  }
+
+  /* the framed portrait panel */
+  .clip {
+    top: var(--pv);
+    bottom: auto;
+    width: var(--pw);
+    height: var(--ph);
+    transform: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    object-fit: cover;
+    background: var(--ink);
+    border: 1px solid rgba(240, 196, 140, .55);
+    outline: 1px solid rgba(240, 196, 140, .16);
+    outline-offset: 10px;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, .6);
+  }
+
+  /* words column */
+  .words, #scene-2 .words, .s3 .words {
+    top: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0 0 0 0;
+    text-shadow: none;
+    transform: none;
+    max-width: none;
+    width: auto;
+  }
+  #scene-1 h1, #scene-2 h2 { text-wrap: balance; }
+  #scene-1 h1 { font-size: clamp(44px, 4.6vw, 88px); line-height: 1.04; text-align: left; }
+  #scene-2 h2 { font-size: clamp(40px, 4vw, 76px); line-height: 1.1; text-align: left; gap: 22px; }
+  .s3 { justify-content: flex-start; }
+  .s3 .words { position: absolute; left: 0; right: 0; }
+  .s3-text h2 { font-size: clamp(48px, 4.8vw, 90px); margin-bottom: 26px; }
+  .s3-text p { font-size: clamp(24px, 2.2vw, 38px); line-height: 1.25; }
+  #open-invite {
+    width: auto; flex: none; margin: 40px 0 0;
+    min-height: 56px; padding: 0 44px; border-radius: 28px;
+  }
+
+  /* footer lives in the words column */
+  .foot {
+    position: absolute;
+    bottom: var(--pv);
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0 0;
+    background: none;
+    border-top: 1px solid rgba(240, 196, 140, .25);
+    text-align: left;
+  }
+  .next { bottom: var(--pv); }
+}
+
+/* Variant B: alternating — scenes 1 and 3 video right, scene 2 video left */
+@media (min-width: 1024px) and (orientation: landscape) {
+  .clip, #scene-2 .clip { left: auto; right: var(--edge); }
+  .words, #scene-2 .words, .s3 .words, .foot { left: var(--edge); right: calc(var(--edge) + var(--pw) + var(--gap)); }
+  .next { left: calc((var(--edge) + 100% - var(--edge) - var(--pw) - var(--gap)) / 2); }
+
+  #scene-2 .clip { right: auto; left: var(--edge); }
+  #scene-2 .words { left: calc(var(--edge) + var(--pw) + var(--gap)); right: var(--edge); }
+  #scene-2 .next { left: calc((var(--edge) + var(--pw) + var(--gap) + 100% - var(--edge)) / 2); }
+  #scene-2 .fade {
+    background:
+      radial-gradient(ellipse at 70% 50%, rgba(20,17,15,0) 0%, rgba(20,17,15,.45) 100%),
+      linear-gradient(to bottom, rgba(20,17,15,.35), rgba(20,17,15,.2) 50%, rgba(20,17,15,.45)) !important;
+  }
+}
