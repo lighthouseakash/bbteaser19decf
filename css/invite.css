@@ -56,7 +56,7 @@
 #invite .mid{margin-block:auto;display:flex;flex-direction:column;gap:22px}
 #invite .tb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:auto}
 #invite .screen.center .tb{margin-bottom:0}
-#invite .mark{font-family:var(--sans);font-weight:600;font-size:11px;line-height:1.55;letter-spacing:.24em;text-transform:uppercase;color:var(--film-ink);text-shadow:0 1px 12px rgba(0,0,0,.5);text-align:center}
+#invite .mark{font-family:var(--sans);font-weight:600;font-size:11px;line-height:1.55;letter-spacing:.24em;text-transform:uppercase;color:var(--film-ink);text-shadow:0 0 2px rgba(0,0,0,.6),0 1px 14px rgba(0,0,0,.8);text-align:center}
 #invite .rb{flex:0 0 auto;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--gold-line);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 8px 22px rgba(10,16,22,.22)}
 #invite .rb svg{width:18px;height:18px}
 #invite .rb-gap{flex:0 0 44px;width:44px;height:44px}
