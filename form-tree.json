@@ -1,6 +1,12 @@
 {
   "version": 1,
   "consentText": "I agree that Beachfront and Lighthouse Luxury can review my request using public and verified sources, and contact me about my invitation. My details stay private and are never sold.",
+  "stepTimes": ["Two minutes", "Under two minutes", "A minute and a half", "Just over a minute", "About a minute", "Under a minute", "Half a minute", "Seconds to go"],
+  "thanks": {
+    "number": "We’ll be in touch on the number you shared.",
+    "email": "We’ll be in touch by email.",
+    "none": "You didn’t leave a number or an email, so we have no way to reach you."
+  },
   "nightPhoto": {
     "name": "night",
     "w": "media/photo-night-w.webp",
@@ -125,6 +131,10 @@
                   "label": "Other country",
                   "q": "Which country do you call home?",
                   "type": "select",
+                  "hint": {
+                    "special": "placeLine",
+                    "abroad": "{city}. Worth the flight."
+                  },
                   "optionsFrom": "countries.residence",
                   "resetsPhone": true
                 }
@@ -144,6 +154,15 @@
             "in": ["India", "UAE", "UK", "USA"]
           },
           "whenText": "they live in India, the UAE, the UK or the US",
+          "hint": {
+            "special": "placeLine",
+            "cityOnly": true,
+            "byCity": {
+              "Mumbai": "Mumbai. You’re a short boat ride from the jetty."
+            },
+            "india": "{city}. A short flight, then a boat across the bay.",
+            "abroad": "{city}. Worth the flight."
+          },
           "optionsBy": {
             "key": "residence",
             "from": "cities"
@@ -154,19 +173,11 @@
           "key": "name",
           "label": "Name",
           "q": "What should we call you?",
-          "hint": {
-            "special": "placeLine",
-            "fallback": "As you’d like to be introduced.",
-            "byCity": {
-              "Mumbai": "Mumbai. You’re a short boat ride from the jetty."
-            },
-            "india": "{city}. A short flight, then a boat across the bay.",
-            "abroad": "{city}. Worth the flight."
-          },
+          "hint": "As you’d like to be introduced.",
           "type": "text",
+          "maxlength": 80,
           "autocomplete": "name",
-          "placeholder": "Your name",
-          "note": "The hint reacts to their city"
+          "placeholder": "Your name"
         },
         {
           "key": "mobile",
@@ -207,7 +218,7 @@
                 {
                   "key": "pan",
                   "label": "PAN",
-                  "q": "Your PAN, please.",
+                  "q": "Your PAN, if you have it.",
                   "type": "text",
                   "upper": true,
                   "placeholder": "ABCDE1234F",
@@ -902,6 +913,7 @@
           "hint": "We’ll keep them on ice.",
           "type": "multi",
           "none": "None of these",
+          "noneLabel": "No labels at all",
           "when": {
             "key": "drinks",
             "anyIn": ["Champagne", "Whisky", "Tequila", "Vodka", "Gin"]

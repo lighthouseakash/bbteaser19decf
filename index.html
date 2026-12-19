@@ -4,6 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beachfront · Coming soon</title><meta name="claude:search" content="Beachfront, an invite-only club by the sea, coming soon. A landing page told in three full-screen film scenes, with a short flow to request an invite. Visitors scroll one scene at a time, switch the soundtrack on, and answer eight short steps in about two minutes. Dark, cinematic, serif headlines over looping party and night terrace footage.">
+<meta name="description" content="Home, with a guest list. By invitation. By the sea. Beachfront, by the makers of Bastian. Coming soon.">
+<meta name="theme-color" content="#14110F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beachfront">
+<meta property="og:title" content="Beachfront · Coming soon">
+<meta property="og:description" content="Home, with a guest list. By invitation. By the sea. By the makers of Bastian.">
+<meta property="og:url" content="https://bastian-coming-soon.vercel.app/">
+<meta property="og:image" content="https://bastian-coming-soon.vercel.app/media/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Home, with a guest list. A pool party by the sea at golden hour.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Beachfront · Coming soon">
+<meta name="twitter:description" content="Home, with a guest list. By invitation. By the sea. By the makers of Bastian.">
+<meta name="twitter:image" content="https://bastian-coming-soon.vercel.app/media/share.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="48x48">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +34,10 @@
 <body>
 
 <header class="topbar">
+  <div class="logo" id="logo-slot" role="img" aria-label="Beachfront">
+    <img class="logo-img" src="media/logo.svg" alt="" decoding="async" onerror="this.parentNode.classList.add('is-placeholder');this.remove()">
+    <span class="logo-ph" aria-hidden="true">Logo</span>
+  </div>
   <button type="button" id="sound-toggle" class="sound-btn" aria-label="Turn sound on" aria-pressed="false">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
       <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/>
@@ -22,12 +46,6 @@
     </svg>
   </button>
 </header>
-
-<nav class="dots" aria-label="Scenes">
-  <button type="button" class="dot" data-scene="0" aria-label="Go to scene 1" aria-current="true"></button>
-  <button type="button" class="dot" data-scene="1" aria-label="Go to scene 2"></button>
-  <button type="button" class="dot" data-scene="2" aria-label="Go to scene 3"></button>
-</nav>
 
 <audio id="soundtrack" src="media/sound.mp3" loop preload="none"></audio>
 
@@ -91,6 +109,12 @@
   </section>
 
 </main>
+
+<nav class="dots" aria-label="Scenes">
+  <button type="button" class="dot" data-scene="0" aria-label="Go to scene 1" aria-current="true"></button>
+  <button type="button" class="dot" data-scene="1" aria-label="Go to scene 2"></button>
+  <button type="button" class="dot" data-scene="2" aria-label="Go to scene 3"></button>
+</nav>
 
 <!-- Request an invite: full-window overlay, built by js/invite.js from form-tree.json. Needs css/invite.css. -->
 <div id="invite" hidden tabindex="-1">

@@ -25,6 +25,8 @@ body {
 
 button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.dot:focus-visible { border-radius: 50%; outline-offset: -6px; }
+.next:focus-visible { border-radius: 50%; outline-offset: -2px; }
 
 /* ---------- scroll container ---------- */
 #scenes {
@@ -75,12 +77,14 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
   background: linear-gradient(to bottom,
     rgba(20, 17, 15, .45) 0%,
     rgba(20, 17, 15, 0) 25%,
-    rgba(20, 17, 15, 0) 38%,
-    rgba(20, 17, 15, .86) 100%);
+    rgba(20, 17, 15, 0) 30%,
+    rgba(20, 17, 15, .5) 56%,
+    rgba(20, 17, 15, .8) 76%,
+    rgba(20, 17, 15, .93) 100%);
 }
 
 .words {
-  text-shadow: 0 1px 20px rgba(20, 17, 15, .6);
+  text-shadow: 0 1px 3px rgba(20, 17, 15, .55), 0 2px 24px rgba(20, 17, 15, .7);
   position: absolute;
   left: 0;
   right: 0;
@@ -91,6 +95,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 }
 
 .line { display: block; }
+.words h1, .words h2, .words .line, .s3-text p { text-wrap: balance; }
 
 em { font-style: italic; color: var(--gold); }
 
@@ -113,6 +118,9 @@ em { font-style: italic; color: var(--gold); }
 }
 
 /* ---------- scene 3 ---------- */
+/* the footage is very dark: lift it gently, still night */
+#scene-3 .clip { filter: brightness(1.45) contrast(1.04) saturate(1.1); }
+#scene-3 .backdrop { filter: blur(40px) brightness(.8) saturate(1.1); }
 .s3 {
   position: absolute;
   inset: 0;
@@ -183,7 +191,7 @@ em { font-style: italic; color: var(--gold); }
   z-index: 20;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 12px;
   padding: 14px var(--pad);
   pointer-events: none;
@@ -211,6 +219,33 @@ em { font-style: italic; color: var(--gold); }
 .sound-btn .icon-on { display: none; }
 .sound-btn[aria-pressed="true"] .icon-on { display: inline; }
 .sound-btn[aria-pressed="true"] .icon-off { display: none; }
+
+/* logo slot: shows media/logo.svg (drop the real file in); .is-placeholder is added by onerror if the file is missing */
+.topbar > .logo { pointer-events: none; }
+.logo {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  max-width: min(180px, 42vw);
+  min-width: 0;
+}
+.logo-img { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: left center; }
+.logo-ph { display: none; }
+.logo.is-placeholder .logo-ph {
+  display: grid;
+  place-items: center;
+  width: 108px;
+  height: 100%;
+  border: 1px solid rgba(240, 196, 140, .5);
+  border-radius: 10px;
+  background: rgba(20, 17, 15, .22);
+  font: 400 10px/1 var(--small);
+  letter-spacing: .3em;
+  text-indent: .3em;
+  text-transform: uppercase;
+  color: rgba(251, 247, 240, .6);
+}
 
 /* ---------- scene dots ---------- */
 .dots {
@@ -278,8 +313,8 @@ em { font-style: italic; color: var(--gold); }
     height: 100%;
     aspect-ratio: 480 / 848;
     transform: translateX(-50%);
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.2) 14%, rgba(0,0,0,.65) 28%, #000 42%, #000 58%, rgba(0,0,0,.65) 72%, rgba(0,0,0,.2) 86%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.2) 14%, rgba(0,0,0,.65) 28%, #000 42%, #000 58%, rgba(0,0,0,.65) 72%, rgba(0,0,0,.2) 86%, transparent 100%);
   }
   #scene-2 .clip { left: 50%; }
 
@@ -511,4 +546,56 @@ em { font-style: italic; color: var(--gold); }
     background-size: 240px 240px;
     opacity: .07;
   }
+}
+
+
+/* ---------- Scene 1: bright sky at the top of the clip must not read as a hot rectangle ---------- */
+@media (min-width: 1024px) and (orientation: landscape) {
+  #scene-1 .clip { filter: brightness(.9) saturate(.95); }
+  #scene-1 .clip {
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.000) 0.0%, rgba(0,0,0,0.003) 3.4%, rgba(0,0,0,0.023) 6.9%, rgba(0,0,0,0.069) 10.3%, rgba(0,0,0,0.145) 13.7%, rgba(0,0,0,0.246) 17.1%, rgba(0,0,0,0.368) 20.6%, rgba(0,0,0,0.500) 24.0%, rgba(0,0,0,0.632) 27.4%, rgba(0,0,0,0.754) 30.9%, rgba(0,0,0,0.855) 34.3%, rgba(0,0,0,0.931) 37.7%, rgba(0,0,0,0.977) 41.1%, rgba(0,0,0,0.997) 44.6%, rgba(0,0,0,1.000) 48.0%, rgba(0,0,0,1.000) 58.0%, rgba(0,0,0,0.997) 61.0%, rgba(0,0,0,0.977) 64.0%, rgba(0,0,0,0.931) 67.0%, rgba(0,0,0,0.855) 70.0%, rgba(0,0,0,0.754) 73.0%, rgba(0,0,0,0.632) 76.0%, rgba(0,0,0,0.500) 79.0%, rgba(0,0,0,0.368) 82.0%, rgba(0,0,0,0.246) 85.0%, rgba(0,0,0,0.145) 88.0%, rgba(0,0,0,0.069) 91.0%, rgba(0,0,0,0.023) 94.0%, rgba(0,0,0,0.003) 97.0%, rgba(0,0,0,0.000) 100.0%), linear-gradient(to bottom, rgba(0,0,0,0.000) 0.0%, rgba(0,0,0,0.028) 3.6%, rgba(0,0,0,0.104) 7.2%, rgba(0,0,0,0.216) 10.8%, rgba(0,0,0,0.352) 14.4%, rgba(0,0,0,0.500) 18.0%, rgba(0,0,0,0.648) 21.6%, rgba(0,0,0,0.784) 25.2%, rgba(0,0,0,0.896) 28.8%, rgba(0,0,0,0.972) 32.4%, rgba(0,0,0,1.000) 36.0%, rgba(0,0,0,1) 76%, rgba(0,0,0,0.957) 79.0%, rgba(0,0,0,0.844) 82.0%, rgba(0,0,0,0.684) 85.0%, rgba(0,0,0,0.500) 88.0%, rgba(0,0,0,0.316) 91.0%, rgba(0,0,0,0.156) 94.0%, rgba(0,0,0,0.043) 97.0%, rgba(0,0,0,0.000) 100.0%);
+    mask-image: linear-gradient(to right, rgba(0,0,0,0.000) 0.0%, rgba(0,0,0,0.003) 3.4%, rgba(0,0,0,0.023) 6.9%, rgba(0,0,0,0.069) 10.3%, rgba(0,0,0,0.145) 13.7%, rgba(0,0,0,0.246) 17.1%, rgba(0,0,0,0.368) 20.6%, rgba(0,0,0,0.500) 24.0%, rgba(0,0,0,0.632) 27.4%, rgba(0,0,0,0.754) 30.9%, rgba(0,0,0,0.855) 34.3%, rgba(0,0,0,0.931) 37.7%, rgba(0,0,0,0.977) 41.1%, rgba(0,0,0,0.997) 44.6%, rgba(0,0,0,1.000) 48.0%, rgba(0,0,0,1.000) 58.0%, rgba(0,0,0,0.997) 61.0%, rgba(0,0,0,0.977) 64.0%, rgba(0,0,0,0.931) 67.0%, rgba(0,0,0,0.855) 70.0%, rgba(0,0,0,0.754) 73.0%, rgba(0,0,0,0.632) 76.0%, rgba(0,0,0,0.500) 79.0%, rgba(0,0,0,0.368) 82.0%, rgba(0,0,0,0.246) 85.0%, rgba(0,0,0,0.145) 88.0%, rgba(0,0,0,0.069) 91.0%, rgba(0,0,0,0.023) 94.0%, rgba(0,0,0,0.003) 97.0%, rgba(0,0,0,0.000) 100.0%), linear-gradient(to bottom, rgba(0,0,0,0.000) 0.0%, rgba(0,0,0,0.028) 3.6%, rgba(0,0,0,0.104) 7.2%, rgba(0,0,0,0.216) 10.8%, rgba(0,0,0,0.352) 14.4%, rgba(0,0,0,0.500) 18.0%, rgba(0,0,0,0.648) 21.6%, rgba(0,0,0,0.784) 25.2%, rgba(0,0,0,0.896) 28.8%, rgba(0,0,0,0.972) 32.4%, rgba(0,0,0,1.000) 36.0%, rgba(0,0,0,1) 76%, rgba(0,0,0,0.957) 79.0%, rgba(0,0,0,0.844) 82.0%, rgba(0,0,0,0.684) 85.0%, rgba(0,0,0,0.500) 88.0%, rgba(0,0,0,0.316) 91.0%, rgba(0,0,0,0.156) 94.0%, rgba(0,0,0,0.043) 97.0%, rgba(0,0,0,0.000) 100.0%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  #scene-1 .fade {
+    background:
+      linear-gradient(to right, rgba(20,17,15,.74) 0%, rgba(20,17,15,.74) 14%, rgba(20,17,15,0.719) 19.8%, rgba(20,17,15,0.663) 25.6%, rgba(20,17,15,0.580) 31.4%, rgba(20,17,15,0.480) 37.2%, rgba(20,17,15,0.370) 43.0%, rgba(20,17,15,0.260) 48.8%, rgba(20,17,15,0.160) 54.6%, rgba(20,17,15,0.077) 60.4%, rgba(20,17,15,0.021) 66.2%, rgba(20,17,15,0.000) 72.0%, rgba(20,17,15,0) 100%),
+      linear-gradient(to bottom, rgba(20,17,15,.8) 0%, rgba(20,17,15,.66) 8%, rgba(20,17,15,.45) 18%, rgba(20,17,15,.2) 30%, rgba(20,17,15,0) 44%, rgba(20,17,15,0) 78%, rgba(20,17,15,.34) 100%) !important;
+  }
+  #scene-1::before { filter: blur(70px) brightness(.9) saturate(.55); }
+  #scene-3::before { filter: blur(70px) brightness(1.25) saturate(.7); }
+}
+
+/* ---------- Very large screens: scale the film type and controls up moderately ---------- */
+@media (min-width: 1920px) and (orientation: landscape) {
+  #scenes { --edge: clamp(160px, 8vw, 240px); }
+  #scene-1 h1 { font-size: min(4.6vw, 124px); }
+  #scene-2 h2 { font-size: min(4vw, 108px); gap: 30px; }
+  .s3-text h2 { font-size: min(4.8vw, 128px); margin-bottom: 34px; }
+  .s3-text p { font-size: min(2.2vw, 56px); }
+  #open-invite { min-height: 68px; padding: 0 56px; border-radius: 34px; font-size: 15px; margin-top: 52px; }
+  .curated { font-size: 20px; }
+  .rera-text { font-size: 14px; }
+  .qr { width: 36px; height: 36px; }
+  .foot { padding-top: 18px; }
+  .sound-btn { width: 56px; height: 56px; }
+  .sound-btn svg { width: 28px; height: 28px; }
+  .topbar { padding: 22px var(--pad); }
+  .logo { height: 56px; max-width: 240px; }
+  .logo.is-placeholder .logo-ph { width: 140px; font-size: 12px; border-radius: 12px; }
+  .dot { width: 56px; height: 56px; }
+  .dot::before { width: 5px; height: 5px; border-radius: 3px; }
+  .dot[aria-current="true"]::before { height: 22px; }
+  .next { width: 56px; height: 56px; }
+  .next svg { width: 30px; height: 30px; }
+}
+
+/* logo a little larger on desktop */
+@media (min-width: 1024px) {
+  .logo { height: 52px; max-width: 220px; }
+  .logo.is-placeholder .logo-ph { width: 124px; }
+}
+@media (min-width: 1920px) and (orientation: landscape) {
+  .logo { height: 56px; max-width: 240px; }
 }

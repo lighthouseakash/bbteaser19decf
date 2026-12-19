@@ -3,6 +3,7 @@
    ink #14110F, shell #FBF7F0, gold #F0C48C, Cormorant Garamond + Jost, the rounded shell pill, round hairline icon buttons. */
 
 #invite{
+  --cardw:600px;
   --ink:#14110F; --shell:#FBF7F0; --gold:#F0C48C; --ease:cubic-bezier(.22,.61,.36,1);
   --glass:rgba(20,17,15,.88); --field:rgba(251,247,240,.06);
   --t1:#FBF7F0; --t2:rgba(251,247,240,.86); --t3:rgba(251,247,240,.78); --ph:rgba(251,247,240,.72);
@@ -56,8 +57,14 @@
 #invite .screen.center{justify-content:flex-start;gap:22px}
 #invite .mid{margin-block:auto;display:flex;flex-direction:column;gap:22px}
 /* the top bar stays pinned while a tall card scrolls; a soft dark shade keeps the mark clean over the card */
-#invite .tb{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(14px + env(safe-area-inset-top,0px)) 0 8px}
+#invite .tb{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:calc(14px + env(safe-area-inset-top,0px)) 0 8px}
 #invite .tb::before{content:"";position:absolute;z-index:-1;top:0;bottom:-14px;left:calc(-1 * max(14px, env(safe-area-inset-left, 0px)));right:calc(-1 * max(14px, env(safe-area-inset-right, 0px)));background:rgba(20,17,15,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent);pointer-events:none}
+#invite .tbc{flex:1 1 0;min-width:0;display:grid;place-items:center}
+#invite .tbc>*{grid-area:1/1}
+#invite .steps{font-size:12px;line-height:1.55;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);white-space:nowrap;opacity:0;transition:opacity .3s var(--ease)}
+#invite .scrolled .steps{opacity:1}
+#invite .scrolled .tbc .mark{opacity:0}
+#invite .mark{transition:opacity .3s var(--ease)}
 #invite .mark{flex:1 1 auto;min-width:0;white-space:nowrap;font-family:var(--sans);font-weight:400;font-size:11px;line-height:1.55;letter-spacing:.2em;text-transform:uppercase;color:var(--t1);text-align:center}
 #invite .rb{flex:0 0 auto;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(251,247,240,.5);background:rgba(20,17,15,.35);color:var(--shell);cursor:pointer;transition:background-color .3s var(--ease),border-color .3s var(--ease)}
 @media (hover:hover){#invite .rb:hover{background:rgba(251,247,240,.12);border-color:var(--shell)}}
@@ -65,13 +72,16 @@
 #invite .rb-gap{flex:0 0 44px;width:44px;height:44px}
 
 /* the card: a near-black glass panel with soft rounded corners and a gold hairline */
-#invite .card{--px:20px;position:relative;width:100%;max-width:600px;margin:0 auto;padding:26px var(--px) 20px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.1);backdrop-filter:blur(22px) saturate(1.1);border:1px solid var(--gold-line);border-radius:24px;color:var(--t1);box-shadow:0 30px 90px rgba(0,0,0,.55);view-transition-name:invite-card}
+#invite .card{--px:20px;position:relative;width:100%;max-width:var(--cardw);margin:0 auto;padding:26px var(--px) 20px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.1);backdrop-filter:blur(22px) saturate(1.1);border:1px solid var(--gold-line);border-radius:24px;color:var(--t1);box-shadow:0 30px 90px rgba(0,0,0,.55);view-transition-name:invite-card}
 #invite .screen:not(.center) .card{margin-top:clamp(0px,calc(100dvh - 780px),64px)}
-#invite .ctop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#invite .ctop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin-bottom:24px}
 #invite .left{font-size:12px;letter-spacing:.06em;color:var(--t3);white-space:nowrap}
-#invite .bar{height:2px;margin:14px 0 22px;border-radius:1px;background:var(--hair);overflow:hidden}
+/* the progress bar lives in the pinned top bar, so it stays in view while a tall card scrolls */
+#invite .barw{flex:0 0 100%;order:5;display:flex;justify-content:center}
+#invite .bar{flex:1 1 auto;max-width:var(--cardw);height:3px;border-radius:2px;background:var(--hair);overflow:hidden}
 #invite .bar i{display:block;height:100%;border-radius:1px;background:var(--gold);transition:width .6s var(--ease)}
 #invite .q{margin:0;font-family:var(--serif);font-weight:300;font-size:clamp(34px,9vw,42px);line-height:1.04;letter-spacing:-.01em;color:var(--t1);text-wrap:balance;outline:none}
+#invite .promise{margin:14px 0 0;font-size:15px;line-height:1.5;color:var(--t2)}
 #invite .hint{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--t2)}
 #invite .ans{margin-top:20px}
 #invite .acts{margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -80,6 +90,7 @@
 #invite .qs{margin-top:28px;display:flex;flex-direction:column;gap:32px}
 #invite .qb{scroll-margin-top:84px;scroll-margin-bottom:116px}
 #invite .qb.sub{padding-left:16px;border-left:1px solid var(--gold-line)}
+#invite .q,#invite .qh,#invite .hint,#invite .grp,#invite .consent span,#invite .match,#invite .promise{overflow-wrap:anywhere}
 #invite .qh{margin:0;font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.12;letter-spacing:normal;color:var(--t1);text-wrap:balance}
 #invite .qb.sub .qh{font-size:23px}
 #invite .qb .hint{margin:6px 0 0;font-size:14.5px;line-height:1.45;color:var(--t3)}
@@ -103,7 +114,7 @@
 
 /* answers */
 #invite .chips{display:flex;flex-wrap:wrap;gap:10px}
-#invite .chip{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 20px;border:1px solid rgba(251,247,240,.44);border-radius:22px;background:rgba(251,247,240,.04);color:var(--t1);font-size:15px;line-height:1.2;letter-spacing:.01em;cursor:pointer;user-select:none;transition:background-color .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease)}
+#invite .chip{display:inline-flex;align-items:center;max-width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:44px;margin:0;padding:0 20px;border:1px solid rgba(251,247,240,.44);border-radius:22px;background:rgba(251,247,240,.04);color:var(--t1);font-size:15px;line-height:1.2;letter-spacing:.01em;cursor:pointer;user-select:none;transition:background-color .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease)}
 #invite .chip[aria-pressed="true"]{background:var(--shell);border-color:var(--shell);color:var(--ink)}
 @media (hover:hover){#invite .chip:hover{border-color:var(--shell);background:rgba(251,247,240,.1)}#invite .chip[aria-pressed="true"]:hover{background:#fff;border-color:#fff}}
 @media (prefers-reduced-motion:no-preference){
@@ -113,13 +124,16 @@
 #invite .grp{margin:20px 0 10px;font-family:var(--serif);font-style:italic;font-weight:400;font-size:21px;line-height:1.2;letter-spacing:normal;color:var(--gold)}
 #invite .grp:first-child{margin-top:0}
 #invite .gap{height:12px}
+#invite .chips.none{margin-top:18px;padding-top:18px;border-top:1px solid var(--hair)}
 #invite .u{display:block;width:100%;min-height:52px;margin:0;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:var(--field);color:var(--t1);font-size:17px;-webkit-appearance:none;appearance:none;transition:border-color .3s var(--ease),box-shadow .3s var(--ease),background-color .3s var(--ease)}
 #invite .u::placeholder{color:var(--ph);opacity:1}
 #invite .u:focus{outline:none;border-color:var(--gold);background:rgba(251,247,240,.09);box-shadow:0 0 0 3px rgba(240,196,140,.2)}
 #invite select.u{background-image:linear-gradient(45deg,transparent 50%,var(--t2) 50%),linear-gradient(135deg,var(--t2) 50%,transparent 50%);background-position:calc(100% - 22px) 55%,calc(100% - 16px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:38px;font-size:16px}
 #invite select.u option{background:#1d1914;color:var(--shell)}
-#invite input[type=date].u{text-align:left;min-width:0}
-#invite input[type=date].u::-webkit-calendar-picker-indicator{opacity:.8;cursor:pointer}
+#invite .dob{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.6fr) minmax(0,1fr);gap:8px}
+#invite .dob select.u{padding-left:10px;padding-right:20px;font-size:15px;background-position:calc(100% - 14px) 55%,calc(100% - 8px) 55%;text-overflow:clip}
+#invite select.u{min-width:0;text-overflow:ellipsis}
+#invite .u{overflow-wrap:anywhere}
 #invite .phone{display:grid;grid-template-columns:minmax(0,124px) minmax(0,1fr);gap:12px}
 #invite .other{margin-top:14px}
 #invite .linkish{margin-top:12px}
@@ -144,11 +158,11 @@
 #invite .legal .cur{font-family:var(--serif);font-style:italic;font-size:16px;line-height:1.3;color:#D9CEC0}
 
 @media (min-width:820px) and (min-height:600px){
-  #invite .screen{justify-content:flex-start;padding-block:92px 40px}
+  #invite .screen{justify-content:flex-start;padding-block:112px 40px}
   #invite .screen.center{justify-content:center}
   #invite .tb{position:fixed;top:0;left:0;right:0;padding:22px max(28px, env(safe-area-inset-right, 0px)) 8px max(28px, env(safe-area-inset-left, 0px))}
   /* a lighter shade: only behind the middle column, fading out sideways and downwards */
-  #invite .tb::before{left:50%;right:auto;width:min(760px,100%);transform:translateX(-50%);background:rgba(20,17,15,.5);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  #invite .tb::before{left:50%;right:auto;width:min(760px,100%);bottom:-6px;transform:translateX(-50%);background:rgba(20,17,15,.5);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
     -webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent),linear-gradient(to right,transparent,#000 18%,#000 82%,transparent);
     mask-image:linear-gradient(#000 calc(100% - 14px),transparent),linear-gradient(to right,transparent,#000 18%,#000 82%,transparent);
     -webkit-mask-composite:source-in;mask-composite:intersect}
@@ -164,12 +178,15 @@
 }
 /* wide windows: a more generous panel, with the type scaled up with it (1440: ~680px wide, 1920: 780px) */
 @media (min-width:820px) and (min-height:600px){
-  #invite .card{--px:clamp(48px,4vw,64px);max-width:clamp(660px,47vw,780px)}
+  #invite{--cardw:clamp(660px,47vw,780px)}
+  #invite .card{--px:clamp(48px,4vw,64px)}
   #invite .tb::before{width:min(1060px,100%)}
   #invite .mark{font-size:12px;letter-spacing:.24em}
   #invite .kicker{font-size:clamp(11px,.85vw,13px)}
   #invite .left{font-size:clamp(12.5px,.95vw,14px)}
-  #invite .bar{margin:16px 0 26px}
+  #invite .ctop{margin-bottom:30px}
+  #invite .dob{gap:14px}
+  #invite .promise{font-size:clamp(16px,1.15vw,18px)}
   #invite .hint,#invite .qb .hint{font-size:clamp(15.5px,1.1vw,18px)}
   #invite .qs{margin-top:34px;gap:38px}
   #invite .qh{font-size:clamp(28px,2.1vw,34px)}
@@ -196,6 +213,60 @@
   #invite .legal{font-size:13px}
   #invite .legal .cur{font-size:clamp(17px,1.2vw,20px)}
   #invite .match{font-size:17px}
+}
+/* short desktop windows (1280x720): tighter, so a card and its Continue button fit comfortably */
+@media (min-width:820px) and (min-height:600px) and (max-height:820px){
+  #invite .screen{padding-block:100px 24px}
+  #invite .card{padding-top:30px}
+  #invite .q{font-size:clamp(40px,3.2vw,52px)}
+  #invite .qs{margin-top:26px;gap:30px}
+  #invite .ctop{margin-bottom:22px}
+  #invite .card.sheet .acts{padding-top:24px;padding-bottom:18px}
+}
+/* very large screens (2560x1440): the panel and its type scale up */
+@media (min-width:2200px){
+  #invite{--cardw:1080px}
+  #invite .card{--px:84px;padding-top:56px;border-radius:40px}
+  #invite .screen{padding-block:176px 60px}
+  #invite .tb{padding:34px 48px 12px}
+  #invite .tb::before{width:min(1500px,100%)}
+  #invite .mark,#invite .steps{font-size:16px}
+  #invite .rb,#invite .rb-gap{width:60px;height:60px;flex-basis:60px}
+  #invite .rb svg{width:28px;height:28px}
+  #invite .bar{height:4px}
+  #invite .kicker{font-size:16px}
+  #invite .left{font-size:18px}
+  #invite .ctop{margin-bottom:40px}
+  #invite .q{font-size:84px}
+  #invite .promise{font-size:23px}
+  #invite .hint,#invite .qb .hint{font-size:23px}
+  #invite .qs{margin-top:48px;gap:54px}
+  #invite .qh{font-size:44px}
+  #invite .qb.sub .qh{font-size:39px}
+  #invite .qb.sub{padding-left:28px}
+  #invite .qb .ans{margin-top:24px}
+  #invite .chips{gap:16px}
+  #invite .chip{min-height:70px;padding:0 36px;font-size:23px}
+  #invite .grp{font-size:33px}
+  #invite .u{min-height:82px;padding:0 28px;border-radius:24px;font-size:25px}
+  #invite select.u{font-size:24px;padding-right:56px;background-size:9px 9px;background-position:calc(100% - 32px) 55%,calc(100% - 23px) 55%}
+  #invite .dob select.u{padding-left:20px;padding-right:44px}
+  #invite .phone{grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:20px}
+  #invite .dob{gap:20px}
+  #invite .consent{font-size:23px;padding:28px 30px;border-radius:26px}
+  #invite .consent input{width:32px;height:32px}
+  #invite .lux{min-height:84px;font-size:18px}
+  #invite .lux.wide{min-width:440px}
+  #invite .textbtn{font-size:21px;min-height:56px}
+  #invite .note{font-size:20px}
+  #invite .card.sheet .acts{padding-top:44px;padding-bottom:36px}
+  #invite .invite{padding:96px 110px 84px}
+  #invite .invite h1{font-size:108px}
+  #invite .invite .lead{font-size:26px}
+  #invite .invite .fine{font-size:20px}
+  #invite .invite .preview{font-size:21px}
+  #invite .legal{font-size:17px}
+  #invite .legal .cur{font-size:26px}
 }
 @media (prefers-reduced-motion:reduce){#invite *,#invite *::before,#invite *::after{animation:none!important;transition:none!important}}
 #invite .note:empty{display:none}

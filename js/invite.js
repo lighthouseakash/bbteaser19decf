@@ -12,12 +12,22 @@ const API_BASE = window.INVITE_API_BASE || '';
   var KEY = 'bbs-invite-draft-v1';
   var root = document.getElementById('invite');
   var app = root.querySelector('#invite-app');
+  // The film page already has the one <main>: the form's container must not be a second landmark.
+  if (app.tagName === 'MAIN') {
+    var div = document.createElement('div');
+    div.id = app.id; div.className = app.className;
+    while (app.firstChild) div.appendChild(app.firstChild);
+    app.parentNode.replaceChild(div, app); app = div;
+  }
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-modal', 'true');
+  if (!root.getAttribute('aria-label')) root.setAttribute('aria-label', 'Request an invite');
 
   var TREE = null;          // form-tree.json, once loaded
   var treeLoading = null;
   var A;                    // shortcut for S.answers, kept in sync by setAnswers()
   var CUR = null;           // the card on screen (an entry of TREE.cards)
-  var nameTimer = null;
+  var HD = -1;              // history entries this form has pushed above the page's own (-1: none)
 
   var S = {
     answers: {}, cardKey: null, view: 'cover', status: 'in_progress',
@@ -25,7 +35,7 @@ const API_BASE = window.INVITE_API_BASE || '';
     saved: false,           // a save has been asked for in this visit
     answeredHere: false,    // the person answered (or started over) in this visit: server copies must not overwrite it
     serverReady: false,     // the first server read has finished
-    open: false, opener: null, inVT: false, timer: null, sending: false
+    open: false, opener: null, inVT: false, timer: null, sending: false, skip: 0
   };
   setAnswers({});
 
@@ -134,6 +144,7 @@ const API_BASE = window.INVITE_API_BASE || '';
 
   function placeLine(h) {
     var city = A.city === 'Other' ? (A.cityOther || '').trim() : A.city;
+    if (h.cityOnly && !city) return '';
     if (A.residence === 'India') {
       if (city && h.byCity && h.byCity[city]) return h.byCity[city];
       return city ? h.india.replace('{city}', city) : '';
@@ -316,17 +327,26 @@ const API_BASE = window.INVITE_API_BASE || '';
   }
 
   // RULE 1: Back and Continue always move from the card on screen (fromKey is its id), never from a stored position.
-  function go(fromKey, dir) {
-    clearTimeout(S.timer); clearTimeout(nameTimer);
+  function go(fromKey, dir, quiet) {
+    clearTimeout(S.timer);
     var cs = TREE.cards, i = -1;
     cs.forEach(function (c, k) { if (c.id === fromKey) i = k; });
     if (i < 0) i = locate();
     var j = i + dir;
     if (j < 0) { S.view = 'cover'; S.cardKey = fromKey; }
     else if (j >= cs.length) { finish(fromKey); return; }
-    else { S.cardKey = cs[j].id; S.view = 'sheet'; }
+    else {
+      S.cardKey = cs[j].id; S.view = 'sheet';
+      // one history entry per forward step, so the browser's Back (or a swipe) walks back through the cards
+      if (dir > 0 && !quiet && HD >= 0) { try { history.pushState({ inv: 1, d: HD + 1 }, '', '#invite'); HD++; } catch (e) {} }
+    }
     save(true);
     show();
+  }
+  // Back from the card on screen: through the browser history when we pushed an entry for it, else straight to the previous card
+  function backFrom(id) {
+    if (HD > 0) { try { history.back(); return; } catch (e) {} }
+    go(id, -1);
   }
 
   async function finish(fromKey) {
@@ -347,7 +367,7 @@ const API_BASE = window.INVITE_API_BASE || '';
   }
   function say(text) { var n = $('note'); if (n) n.textContent = text; }
 
-  function closeCard() { S.view = 'cover'; save(true); show(); }
+  function closeCard() { save(true); closeInvite(); }   // × on a card: back to the film, draft saved; "Welcome back" shows when the form is opened again
 
   function startOver() {
     setAnswers({}); S.cardKey = null; S.status = 'in_progress'; S.startedAt = Date.now(); S.completedAt = null;
@@ -369,6 +389,11 @@ const API_BASE = window.INVITE_API_BASE || '';
     if (S.open && (!f || f === document.body || !root.contains(f))) root.focus({ preventScroll: true });
   }
 
+  function promise() { return 'Two minutes. ' + (WORDS[TREE.cards.length] || TREE.cards.length) + ' steps. Your details stay private.'; }
+  function thanksLine() {
+    var t = TREE.thanks || {}, num = A.mobile && String(A.mobile.number || '').replace(/\D/g, '').length, mail = (A.email || '').trim();
+    return num ? (t.number || 'We’ll be in touch on the number you shared.') : mail ? (t.email || 'We’ll be in touch by email.') : (t.none || 'You didn’t leave a number or an email, so we have no way to reach you.');
+  }
   var WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
   function renderNight(kind) {
     setBg(TREE.nightPhoto);
@@ -378,14 +403,14 @@ const API_BASE = window.INVITE_API_BASE || '';
       cover: '<p class="kicker">By invitation</p>' +
         '<h1>Request an <em>invite</em>.</h1>' +
         '<p class="lead">Beachfront is an invite-only club by the sea. Tell us who you are.</p>' +
-        '<div class="acts">' + luxHTML('go', 'Request an invite', 'wide') + '<p class="fine">Two minutes. Eight steps. Your details stay private.</p></div>',
+        '<div class="acts">' + luxHTML('go', 'Request an invite', 'wide') + '<p class="fine">' + promise() + '</p></div>',
       back: '<p class="kicker">Welcome back' + (name ? ', ' + esc(name) : '') + '</p>' +
         '<h1>Pick up <em>where you left off</em>.</h1>' +
         '<p class="lead">Your answers are saved. ' + (left > 1 ? (WORDS[left] || left) + ' steps to go.' : 'One step to go.') + '</p>' +
         '<div class="acts">' + luxHTML('go', 'Continue', 'wide') + '<button type="button" class="textbtn" id="restart">Start over</button></div>',
       done: '<p class="kicker">Request received</p>' +
         '<h1>Thank you' + (name ? ', ' + esc(name) : '') + '.</h1>' +
-        '<p class="lead">Your request is in. Invitations go out in small groups. We’ll be in touch on the number you shared.</p>' +
+        '<p class="lead">Your request is in. Invitations go out in small groups. ' + esc(thanksLine()) + '</p>' +
         (API_BASE ? '' : '<p class="preview">Preview only: this form is not connected yet, so nothing was sent.</p>' +
           '<div class="acts"><button type="button" class="textbtn" id="restart">Testing? Start a new request</button></div>')
     }[kind];
@@ -406,31 +431,41 @@ const API_BASE = window.INVITE_API_BASE || '';
     keepFocus();
   }
 
+  function stepWords(i, n) {
+    var t = TREE.stepTimes && TREE.stepTimes.length === n ? TREE.stepTimes[i] : '';
+    return (i + 1) + ' of ' + n + (t ? ' · ' + t : '');
+  }
+  var io = null;
   function renderCard() {
-    var cs = TREE.cards, i = locate(), c = cs[i], last = i === cs.length - 1;
+    var cs = TREE.cards, i = locate(), c = cs[i], last = i === cs.length - 1, first = i === 0;
     S.cardKey = c.id; CUR = c;
     setBg(photoOf(c));
-    var left = cs.length - i;
-    var mins = Math.max(1, Math.round(left * 0.28));
-    var time = left <= 2 ? 'Almost home' : (WORDS[mins] || mins) + (mins === 1 ? ' minute left' : ' minutes left');
+    if (io) { io.disconnect(); io = null; }
     app.innerHTML = '<section class="screen">' +
       '<div class="tb">' +
-        '<button type="button" class="rb" id="back" aria-label="Back">' + ICON.back + '</button>' +
-        '<span class="mark">Beachfront</span>' +
+        (first ? '<span class="rb-gap" aria-hidden="true"></span>' : '<button type="button" class="rb" id="back" aria-label="Back">' + ICON.back + '</button>') +
+        '<span class="tbc"><span class="mark">Beachfront</span><span class="steps" aria-hidden="true">' + (i + 1) + ' of ' + cs.length + '</span></span>' +
         '<button type="button" class="rb" id="close" aria-label="Save and close">' + ICON.close + '</button>' +
+        '<div class="barw"><div class="bar" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="' + cs.length + '" aria-valuenow="' + (i + 1) + '" aria-valuetext="Step ' + (i + 1) + ' of ' + cs.length + '"><i style="width:' + Math.round(100 * (i + 1) / cs.length) + '%"></i></div></div>' +
       '</div>' +
       '<div class="card sheet ' + (S.inVT || calm() ? '' : 'enter') + '" role="group" aria-labelledby="q" data-card="' + esc(c.id) + '">' +
-        '<div class="ctop"><p class="kicker">' + esc(c.kicker || c.sec.kicker) + '</p><span class="left">' + time + '</span></div>' +
-        '<div class="bar" aria-hidden="true"><i style="width:' + Math.max(3, Math.round(100 * i / cs.length)) + '%"></i></div>' +
+        '<div class="ctop"><p class="kicker">' + esc(c.kicker || c.sec.kicker) + '</p><span class="left">' + esc(stepWords(i, cs.length)) + '</span></div>' +
         '<h1 class="q" id="q" tabindex="-1">' + rich(c.title) + '</h1>' +
+        (first ? '<p class="promise">' + esc(promise()) + '</p>' : '') +
         '<div class="qs" id="qs"></div>' +
         '<div class="acts">' + luxHTML('next', last ? 'Request an invite' : 'Continue', 'wide') + '<p class="note" id="note" role="alert"></p></div>' +
       '</div></section>';
     // Buttons are wired before the answers are drawn, so they always work.
     var id = c.id;
-    $('back').addEventListener('click', function () { go(id, -1); });
+    var bk = $('back'); if (bk) bk.addEventListener('click', function () { backFrom(id); });
     $('close').addEventListener('click', closeCard);
     $('next').addEventListener('click', function () { go(id, 1); });
+    // once the step count has scrolled away, the pinned bar shows it instead of the name
+    var scr = app.querySelector('.screen');
+    if (window.IntersectionObserver) {
+      io = new IntersectionObserver(function (es) { scr.classList.toggle('scrolled', !es[0].isIntersecting); }, { root: root, rootMargin: '-' + Math.ceil(app.querySelector('.tb').getBoundingClientRect().bottom) + 'px 0px 0px 0px' });
+      io.observe(app.querySelector('.ctop'));
+    }
     try { sync(false); } catch (e) { console.error('[invite]', e); }
     var f = fine() && $('qs').querySelector('input:not([type=checkbox]),select');
     if (f) f.focus({ preventScroll: true }); else $('q').focus({ preventScroll: true });
@@ -445,7 +480,7 @@ const API_BASE = window.INVITE_API_BASE || '';
     switch (n.type) {
       case 'single': case 'singleOrText': case 'select': return JSON.stringify(optionsOf(n).map(function (x) { return x.value; }));
       case 'multi': return JSON.stringify(groupsOf(n));
-      case 'phone': return (A.mobile && A.mobile.number) ? 'n' : codeFor();
+      case 'phone': return 'phone';     // never redrawn while typing: the code follows the country in place (see followCode)
       default: return '';
     }
   }
@@ -469,7 +504,7 @@ const API_BASE = window.INVITE_API_BASE || '';
       var ans = el.querySelector('.ans');
       ans.innerHTML = '';
       try { ans.appendChild(field(n)); } catch (e) { console.error('[invite]', e); }
-    }
+    } else if (n.type === 'phone') followCode(el);
   }
   // Brings the card's questions in line with the answers: adds, removes and updates blocks without touching the ones that stay.
   function sync(userAction) {
@@ -486,33 +521,55 @@ const API_BASE = window.INVITE_API_BASE || '';
       refresh(el, it);
       if (host.children[idx] !== el) host.insertBefore(el, host.children[idx] || null);
     });
-    // A new question that landed off screen is brought into view, gently; nothing above it moves.
-    if (userAction && fresh.length) fresh[0].scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+    // A new question is brought fully into view, clear of the pinned bar and the Continue button; nothing above it moves.
+    if (userAction && fresh.length) reveal(fresh[0]);
+  }
+  function reveal(el) {
+    requestAnimationFrame(function () {
+      var nx = $('next'), tb = root.querySelector('.tb');
+      if (!nx || !tb || !el.isConnected) return;
+      var r = el.getBoundingClientRect(), top = tb.getBoundingClientRect().bottom + 14, bot = nx.getBoundingClientRect().top - 22;
+      var dy = r.bottom > bot ? r.bottom - bot : 0;
+      if (r.top - dy < top) dy = r.top - top;          // taller than the room: its start wins
+      if (Math.abs(dy) > 2) root.scrollBy({ top: dy, behavior: calm() ? 'auto' : 'smooth' });
+    });
   }
 
   /* ================= Answer controls ================= */
 
+  // Answers whose text is on screen elsewhere (the next question's heading, the city hint) settle when the field loses focus, not letter by letter.
+  var SETTLE = { name: 1, cityOther: 1 };
   function setAnswer(k, v) {
     A[k] = v; S.answeredHere = true; save(false);
-    // the name question's follow-ups read the first name, so let a half-typed name settle first
-    if (k === 'name') { clearTimeout(nameTimer); nameTimer = setTimeout(function () { sync(false); }, 500); }
-    else sync(true);
+    if (!SETTLE[k]) sync(true);
   }
+  function settle(el) { el.addEventListener('blur', function () { if (root.contains(el)) { try { sync(false); } catch (e) {} } }); }
+  function clearAnswer(k) { if (k in A) { delete A[k]; S.answeredHere = true; save(false); } }
   // Enter moves to the next field on the card (the Continue button after the last one); it never skips the card.
   function onEnter(el) {
     el.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter') return;
+      if (e.key !== 'Enter' || e.isComposing) return;
       e.preventDefault();
-      var all = Array.prototype.filter.call($('qs').querySelectorAll('input:not([type=checkbox]),select'), function (x) { return !x.closest('[hidden]'); });
+      var all = Array.prototype.filter.call($('qs').querySelectorAll('input,select'), function (x) { return !x.closest('[hidden]'); });
       var nx = all[all.indexOf(el) + 1];
-      if (nx) nx.focus(); else { el.blur(); var b = $('next'); if (b) b.focus(); }
+      if (nx) nx.focus(); else { var b = $('next'); if (b) b.focus(); }
     });
-    el.addEventListener('focus', function () { if (!fine()) setTimeout(function () { el.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }); }, 350); });
+    el.addEventListener('focus', function () { if (!fine()) setTimeout(function () { if (document.activeElement === el) el.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }); }, 350); });
   }
+  var LIMIT = { name: 80, spouse: 80, email: 120, instagram: 60, linkedin: 150, pan: 20, passport: 24, company: 100, firm: 100, otherWork: 120 };
+  function limitOf(n) { return n.maxlength || LIMIT[n.key] || 100; }
   function codeFor() {
     var L = TREE.lists, name = A.residence === 'Somewhere else' ? (L.short[A.residenceCountry] || A.residenceCountry) : A.residence;
     var hit = L.codes.filter(function (x) { return x[1] === name; })[0];
     return hit ? hit[0] : '+91';
+  }
+  // The country code follows where the visitor lives, unless they picked one themselves (A.mobile.codePicked).
+  function wantedCode() { return A.mobile && A.mobile.codePicked && A.mobile.code ? A.mobile.code : codeFor(); }
+  function followCode(el) {
+    var sel = el.querySelector('#in-code'); if (!sel) return;
+    var want = wantedCode();
+    if (sel.value !== want) sel.value = want;
+    if (A.mobile && A.mobile.code !== want && !A.mobile.codePicked) { A.mobile.code = want; save(false); }
   }
   // What a changed answer also does, as declared on the node: clears:[…] and resetsPhone.
   function changed(n, v) {
@@ -534,47 +591,48 @@ const API_BASE = window.INVITE_API_BASE || '';
       var search = n.companySearch && API_BASE;
       w.innerHTML = (search ? '<div class="combo">' : '') +
         '<input class="u" id="' + id + '" aria-labelledby="' + lab + '" type="text" enterkeyhint="next" ' + (n.inputmode ? 'inputmode="' + n.inputmode + '" ' : '') +
-        'autocomplete="' + (n.autocomplete || 'off') + '" placeholder="' + esc(n.placeholder || '') + '" value="' + esc(A[key] || '') + '" ' + (n.upper ? 'autocapitalize="characters" spellcheck="false"' : '') + '>' +
+        'autocomplete="' + (n.autocomplete || 'off') + '" maxlength="' + limitOf(n) + '" placeholder="' + esc(n.placeholder || '') + '" value="' + esc(A[key] || '') + '" ' + (n.upper ? 'autocapitalize="characters" spellcheck="false"' : '') + '>' +
         (search ? '</div>' : '') +
         (n.panToggle ? '<button type="button" class="textbtn linkish" id="nopan">I don’t have a PAN</button>' : '') +
         (n.panBack ? '<button type="button" class="textbtn linkish" id="usepan">Use my PAN instead</button>' : '');
       var inp = w.querySelector('input');
       if (search) attachSearch(inp, n, w.querySelector('.combo'));
       inp.addEventListener('input', function () { if (n.upper) inp.value = inp.value.toUpperCase(); setAnswer(key, inp.value); });
-      onEnter(inp);
+      onEnter(inp); if (SETTLE[key]) settle(inp);
       var np = w.querySelector('#nopan');
       if (np) np.addEventListener('click', function () { A.noPan = true; S.answeredHere = true; save(true); sync(false); var f = $('in-' + n.panToggle); if (f) f.focus(); });
       var up = w.querySelector('#usepan');
       if (up) up.addEventListener('click', function () { A.noPan = false; S.answeredHere = true; save(true); sync(false); var f = $('in-' + n.panBack); if (f) f.focus(); });
     }
     else if (n.type === 'phone') {
-      var m = A.mobile && A.mobile.number ? A.mobile : { code: (A.mobile && A.mobile.code) || codeFor(), number: '' };
+      var m = { code: wantedCode(), number: (A.mobile && A.mobile.number) || '' };
+      if (A.mobile && A.mobile.number && A.mobile.code !== m.code && !A.mobile.codePicked) { A.mobile.code = m.code; save(false); }
       w.innerHTML = '<div class="phone">' +
         '<select class="u" id="in-code" aria-label="Country code">' + TREE.lists.codes.map(function (x) { return '<option value="' + x[0] + '" ' + (m.code === x[0] ? 'selected' : '') + '>' + x[0] + ' ' + esc(x[1]) + '</option>'; }).join('') + '</select>' +
-        '<input class="u" id="' + id + '" aria-labelledby="' + lab + '" type="tel" inputmode="tel" enterkeyhint="next" autocomplete="tel-national" placeholder="Number" value="' + esc(m.number || '') + '"></div>';
+        '<input class="u" id="' + id + '" aria-labelledby="' + lab + '" type="tel" inputmode="tel" enterkeyhint="next" autocomplete="tel-national" maxlength="20" placeholder="Number" value="' + esc(m.number || '') + '"></div>';
       var code = w.querySelector('select'), num = w.querySelector('input');
-      var upd = function () { setAnswer('mobile', { code: code.value, number: num.value }); };
-      code.addEventListener('change', upd); num.addEventListener('input', upd); onEnter(num);
+      var upd = function (picked) {
+        var prev = A.mobile || {}, v = { code: code.value, number: num.value };
+        if (picked === true || prev.codePicked) v.codePicked = true;
+        setAnswer('mobile', v);
+      };
+      code.addEventListener('change', function () { upd(true); }); num.addEventListener('input', function () { upd(); }); onEnter(code); onEnter(num);
     }
     else if (n.type === 'select') {
       w.innerHTML = '<select class="u" id="' + id + '" aria-labelledby="' + lab + '"><option value="">Choose</option>' +
         optionsOf(n).map(function (x) { return '<option ' + (A[key] === x.value ? 'selected' : '') + '>' + esc(x.value) + '</option>'; }).join('') + '</select>';
       var sel = w.querySelector('select');
-      sel.addEventListener('change', function () { changed(n, sel.value); setAnswer(key, sel.value); });
+      sel.addEventListener('change', function () { changed(n, sel.value); setAnswer(key, sel.value); }); onEnter(sel);
     }
-    else if (n.type === 'date') {
-      w.innerHTML = '<input class="u" id="' + id + '" aria-labelledby="' + lab + '" type="date" max="' + new Date().toISOString().slice(0, 10) + '" min="1920-01-01" value="' + esc(A[key] || '') + '">';
-      var di = w.querySelector('input');
-      di.addEventListener('change', function () { setAnswer(key, di.value); }); onEnter(di);
-    }
+    else if (n.type === 'date') dateField(w, n);
     else if (n.type === 'single' || n.type === 'singleOrText') {
       var cur = A[key] || '';
       w.innerHTML = '<div class="chips" role="group" aria-labelledby="' + lab + '">' + optionsOf(n).map(function (x) {
         return '<button type="button" class="chip" data-v="' + esc(x.value) + '" aria-pressed="' + (cur === x.value) + '">' + esc(x.value) + '</button>';
       }).join('') + '</div>' +
-        (n.type === 'singleOrText' ? '<div class="other" ' + (cur === 'Other' ? '' : 'hidden') + '><input class="u" id="in-' + key + 'Other" type="text" enterkeyhint="next" aria-label="' + esc(n.otherLabel || 'Other') + '" placeholder="' + esc(n.otherPlaceholder || '') + '" value="' + esc(A[key + 'Other'] || '') + '"></div>' : '');
+        (n.type === 'singleOrText' ? '<div class="other" ' + (cur === 'Other' ? '' : 'hidden') + '><input class="u" id="in-' + key + 'Other" type="text" maxlength="60" enterkeyhint="next" aria-label="' + esc(n.otherLabel || 'Other') + '" placeholder="' + esc(n.otherPlaceholder || '') + '" value="' + esc(A[key + 'Other'] || '') + '"></div>' : '');
       var oi = w.querySelector('.other input');
-      if (oi) { oi.addEventListener('input', function () { setAnswer(key + 'Other', oi.value); }); onEnter(oi); }
+      if (oi) { oi.addEventListener('input', function () { setAnswer(key + 'Other', oi.value); }); onEnter(oi); settle(oi); }
       w.querySelectorAll('.chip').forEach(function (b) {
         b.addEventListener('click', function () {
           var v = b.dataset.v;
@@ -589,8 +647,8 @@ const API_BASE = window.INVITE_API_BASE || '';
     else if (n.type === 'multi') {
       var have = A[key] || [];
       w.innerHTML = '<div role="group" aria-labelledby="' + lab + '">' + groupsOf(n).map(function (g) {
-        return (g.title ? '<p class="grp">' + esc(g.title) + '</p>' : (g.gap ? '<div class="gap"></div>' : '')) +
-          '<div class="chips">' + g.options.map(function (v) { return '<button type="button" class="chip" data-v="' + esc(v) + '" aria-pressed="' + (have.indexOf(v) >= 0) + '">' + esc(v) + '</button>'; }).join('') + '</div>';
+        return (g.title ? '<p class="grp">' + esc(g.title) + '</p>' : '') +
+          '<div class="chips' + (g.gap ? ' none' : '') + '">' + g.options.map(function (v) { return '<button type="button" class="chip" data-v="' + esc(v) + '" aria-pressed="' + (have.indexOf(v) >= 0) + '">' + esc(g.gap && n.noneLabel ? n.noneLabel : v) + '</button>'; }).join('') + '</div>';
       }).join('') + '</div>';
       w.querySelectorAll('.chip').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -608,9 +666,50 @@ const API_BASE = window.INVITE_API_BASE || '';
     else if (n.type === 'consent') {
       w.innerHTML = '<label class="consent"><input type="checkbox" id="in-consent" ' + (A.consent ? 'checked' : '') + '><span>' + esc(TREE.consentText) + '</span></label>';
       var cb = w.querySelector('input');
-      cb.addEventListener('change', function () { setAnswer('consent', cb.checked); });
+      cb.addEventListener('change', function () { setAnswer('consent', cb.checked); }); onEnter(cb);
     }
     return w;
+  }
+
+  /* ---- Birthday: day, month, year (the order Indian visitors say it in). Saves an ISO date in A.dob, or nothing ---- */
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function dateField(w, n) {
+    var key = n.key, lab = 'qh-' + key, now = new Date(), y0 = now.getFullYear();
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(A[key] || ''), dv = m ? +m[3] : 0, mv = m ? +m[2] : 0, yv = m ? +m[1] : 0;
+    function opts(from, to, step, sel, name) {
+      var o = '<option value="">' + name + '</option>';
+      for (var i = from; step > 0 ? i <= to : i >= to; i += step) o += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + i + '</option>';
+      return o;
+    }
+    var yearOpts = opts(y0, 1920, -1, yv, 'Year');
+    if (yv && (yv > y0 || yv < 1920)) yearOpts += '<option value="' + yv + '" selected>' + yv + '</option>';
+    w.innerHTML = '<div class="dob" role="group" id="in-' + key + '" aria-labelledby="' + lab + '">' +
+      '<select class="u" id="in-' + key + '-d" aria-label="Day" autocomplete="bday-day"></select>' +
+      '<select class="u" id="in-' + key + '-m" aria-label="Month" autocomplete="bday-month"><option value="">Month</option>' +
+        MONTHS.map(function (x, i) { return '<option value="' + (i + 1) + '"' + (i + 1 === mv ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>' +
+      '<select class="u" id="in-' + key + '-y" aria-label="Year" autocomplete="bday-year">' + yearOpts + '</select></div>';
+    var ds = w.querySelector('#in-' + key + '-d'), ms = w.querySelector('#in-' + key + '-m'), ys = w.querySelector('#in-' + key + '-y');
+    // the day list is as long as the chosen month (a leap year when no year is chosen yet); a day that no longer exists is cleared
+    function days() {
+      var keep = +ds.value || dv, mo = +ms.value, yr = +ys.value || 2000;
+      var len = mo ? new Date(yr, mo, 0).getDate() : 31;
+      ds.innerHTML = opts(1, len, 1, keep <= len ? keep : 0, 'Day');
+      dv = 0;
+    }
+    days();
+    function commit() {
+      var d = +ds.value, mo = +ms.value, y = +ys.value, iso = null;
+      if (d && mo && y) {
+        var t = new Date(y, mo - 1, d);
+        if (t.getFullYear() === y && t.getMonth() === mo - 1 && t.getDate() === d && t <= now)
+          iso = y + '-' + (mo < 10 ? '0' : '') + mo + '-' + (d < 10 ? '0' : '') + d;
+      }
+      if (iso) { if (A[key] !== iso) setAnswer(key, iso); } else clearAnswer(key);
+    }
+    ms.addEventListener('change', function () { days(); commit(); });
+    ys.addEventListener('change', function () { days(); commit(); });
+    ds.addEventListener('change', commit);
+    [ds, ms, ys].forEach(onEnter);
   }
 
   /* ================= Company search (only with a server) ================= */
@@ -679,9 +778,10 @@ const API_BASE = window.INVITE_API_BASE || '';
   }
   function unlock() { inerted.forEach(function (el) { el.inert = false; }); inerted = []; }
 
-  async function openInvite(from, view) {
+  async function openInvite(from, view, restored) {
     if (S.open) return;
     try { await loadTree(); } catch (e) { return; }     // not loaded: stay on the film, the next click tries again
+    if (S.open) return;
     S.open = true; S.opener = from || null;
     root.hidden = false;
     document.body.classList.add('invite-open');
@@ -692,21 +792,49 @@ const API_BASE = window.INVITE_API_BASE || '';
       S.view = 'sheet';
       S.cardKey = TREE.cards[0].id;
     } else if (S.status !== 'completed') S.view = view === 'sheet' ? 'sheet' : 'cover';
+    // one history entry for the open form, so the browser's Back or a swipe-back lands on the film, not on the site before it
+    if (!restored) { try { history.pushState({ inv: 1, d: 0 }, '', '#invite'); HD = 0; } catch (e) { HD = -1; } }
     render();
     root.scrollTop = 0;
     root.focus({ preventScroll: true });
   }
+  // Closing from inside the form (×, Escape, the film button on a screen) also steps the history back out of the entries it pushed,
+  // so no dangling #invite entry is left to trap the visitor.
   function closeInvite() {
     if (!S.open) return;
     clearTimeout(S.timer);
     S.open = false;
     root.hidden = true;
     document.body.classList.remove('invite-open');
+    if (io) { io.disconnect(); io = null; }
     unlock();
     flush();
     var o = S.opener; S.opener = null;
+    if (HD >= 0) {
+      var n = HD + 1; HD = -1;
+      S.skip++;
+      try { history.go(-n); } catch (e) { S.skip--; }
+    }
     if (o && document.contains(o)) o.focus();
   }
+
+  window.addEventListener('popstate', function (e) {
+    if (S.skip > 0) { S.skip--; return; }             // our own history.go() from closeInvite
+    var st = e.state, d = st && st.inv ? (st.d || 0) : -1;
+    if (d < 0) { HD = -1; closeInvite(); return; }     // Back out of the form's first entry: the film
+    if (!S.open) { HD = d; openInvite(null, 'sheet', true); return; }   // Forward onto the form's entry: it opens again
+    var was = HD; HD = d;
+    var onCard = S.view === 'sheet' && S.status !== 'completed' && CUR;
+    if (d < was) {
+      if (!onCard) { closeInvite(); return; }
+      for (var k = 0; k < was - d; k++) {
+        var i = TREE.cards.indexOf(CUR);
+        if (i <= 0) { closeInvite(); return; }
+        go(CUR.id, -1, true);
+        CUR = TREE.cards[i - 1];   // render() is in a view transition: keep the next step's start right
+      }
+    } else if (d > was && onCard && TREE.cards.indexOf(CUR) < TREE.cards.length - 1) go(CUR.id, 1, true);
+  });
 
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-open-invite]');
@@ -715,9 +843,22 @@ const API_BASE = window.INVITE_API_BASE || '';
     openInvite(t);
   });
   document.addEventListener('keydown', function (e) {
-    if (!S.open || e.key !== 'Escape' || e.defaultPrevented) return;
-    if (S.view === 'sheet' && S.status !== 'completed') closeCard();   // same as the × on a card
-    else closeInvite();                                              // cover, welcome back, thank you
+    if (!S.open) return;
+    if (e.key === 'Escape' && !e.defaultPrevented) {      // closes the form from anywhere, draft saved
+      if (S.view === 'sheet' && S.status !== 'completed') save(true);
+      closeInvite();
+      return;
+    }
+    if (e.key === 'Tab') {                                // focus stays inside the dialog
+      var f = Array.prototype.filter.call(root.querySelectorAll('button,input,select,a[href],[tabindex]:not([tabindex="-1"])'), function (x) {
+        return !x.disabled && !x.closest('[hidden]') && x.getClientRects().length;
+      });
+      if (!f.length) { e.preventDefault(); return; }
+      var first = f[0], last = f[f.length - 1], a = document.activeElement;
+      if (!root.contains(a) || a === root) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    }
   });
 
   /* ================= Start ================= */
@@ -728,6 +869,8 @@ const API_BASE = window.INVITE_API_BASE || '';
     loadTree().catch(function () {});
     if (API_BASE) readServer(); else S.serverReady = true;
     if (snap && snap.open) openInvite(null, snap.view);
+    // reloaded with the form open (its history entry is still ours): open it again where the visitor was
+    else if (history.state && history.state.inv) { HD = history.state.d || 0; openInvite(null, 'sheet', true); }
   }
 
   window.__invite = {

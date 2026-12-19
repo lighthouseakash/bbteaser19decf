@@ -11,6 +11,7 @@
 
   var current = -1;   // scene that is at least 60% in view
   var pending = null; // scene we are scrolling to
+  var lastActive = 0; // last scene that was active, for handing keyboard focus over
 
   var videos = scenes.map(function (scene) {
     var v = scene.querySelector('video');
@@ -35,10 +36,34 @@
     });
   }
 
+  /* ---------- keyboard: only the active scene's controls are tabbable ---------- */
+  var sceneControls = scenes.map(function (scene) {
+    return Array.prototype.slice.call(scene.querySelectorAll('button, a[href], input, select, textarea, [tabindex]'));
+  });
+  function syncInert(previous) {
+    var focused = document.activeElement;
+    scenes.forEach(function (scene, n) {
+      var off = current !== -1 && n !== current;
+      sceneControls[n].forEach(function (el) {
+        if (off) el.setAttribute('tabindex', '-1');
+        else el.removeAttribute('tabindex');
+      });
+    });
+    // focus was inside a scene that just left: hand it to the new scene's dot so keyboard users keep their place
+    if (focused && focused !== document.body && current !== -1 && previous !== -1 && previous !== current && scenes[previous].contains(focused)) {
+      if (dots[current]) dots[current].focus({ preventScroll: true });
+    }
+  }
+  scenes.forEach(function (scene, n) {
+    if (n !== 0) sceneControls[n].forEach(function (el) { el.setAttribute('tabindex', '-1'); });
+  });
+
   /* ---------- active scene ---------- */
   function setActive(i) {
     if (i === current) return;
     var previous = current;
+    var from = lastActive;
+    lastActive = i;
     current = i;
     scenes.forEach(function (scene, n) {
       scene.classList.toggle('is-active', n === i);
@@ -48,6 +73,7 @@
       else dot.removeAttribute('aria-current');
     });
     if (pending === i) pending = null;
+    syncInert(from);
     if (previous !== -1) {
       try { videos[i].currentTime = 0; } catch (e) { /* not ready yet */ }
     }
@@ -122,6 +148,29 @@
     e.preventDefault();
     goTo(target);
   });
+
+  /* ---------- always settle on a scene ---------- */
+  var touching = false;
+  var settleTimer = null;
+  function settle() {
+    if (touching || document.body.classList.contains('invite-open')) return;
+    var h = main.clientHeight;
+    if (!h) return;
+    var i = Math.max(0, Math.min(scenes.length - 1, Math.round(main.scrollTop / h)));
+    if (Math.abs(main.scrollTop - scenes[i].offsetTop) > 1) {
+      pending = i;
+      main.scrollTo({ top: scenes[i].offsetTop, behavior: reduced() ? 'auto' : 'smooth' });
+      window.setTimeout(function () { if (pending === i) pending = null; }, 1200);
+    }
+  }
+  function armSettle() {
+    window.clearTimeout(settleTimer);
+    settleTimer = window.setTimeout(settle, 180);
+  }
+  main.addEventListener('scroll', armSettle, { passive: true });
+  main.addEventListener('touchstart', function () { touching = true; window.clearTimeout(settleTimer); }, { passive: true });
+  main.addEventListener('touchend', function () { touching = false; armSettle(); }, { passive: true });
+  main.addEventListener('touchcancel', function () { touching = false; armSettle(); }, { passive: true });
 
   window.addEventListener('resize', function () {
     if (current !== -1) main.scrollTo({ top: scenes[current].offsetTop, behavior: 'auto' });
