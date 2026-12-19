@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bastian Beachfront · Coming soon</title><meta name="claude:search" content="A coming soon landing page told in three full-screen film scenes with a request an invite flow. Visitors scroll one scene at a time, switch the soundtrack on, and take a two minute invite request, one question per card. Dark, cinematic, serif headlines over looping party and night terrace footage.">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Hanken+Grotesk:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/invite.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button type="button" id="sound-toggle" class="sound-btn" aria-label="Turn sound on" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/>
+      <g class="icon-off"><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/></g>
+      <g class="icon-on"><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></g>
+    </svg>
+  </button>
+</header>
+
+<nav class="dots" aria-label="Scenes">
+  <button type="button" class="dot" data-scene="0" aria-label="Go to scene 1" aria-current="true"></button>
+  <button type="button" class="dot" data-scene="1" aria-label="Go to scene 2"></button>
+  <button type="button" class="dot" data-scene="2" aria-label="Go to scene 3"></button>
+</nav>
+
+<audio id="soundtrack" src="media/sound.mp3" loop preload="none"></audio>
+
+<main id="scenes">
+
+  <section class="scene" id="scene-1">
+    <img class="backdrop" src="media/scene1.jpg" alt="">
+    <video class="clip" muted loop playsinline preload="metadata" poster="media/scene1.jpg"><source src="media/scene1.mp4" type="video/mp4"></video>
+    <div class="fade"></div>
+    <div class="words">
+      <h1>
+        <span class="rise line" style="--d:.5s"><em>Ibiza</em> till sunrise.</span>
+        <span class="rise line" style="--d:1.4s"><em>Miami</em> till the lights come on.</span>
+        <span class="rise line" style="--d:2.3s"><em>Tulum</em> till you lose track.</span>
+      </h1>
+    </div>
+    <button type="button" class="next" aria-label="Next scene" data-next="1">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+  </section>
+
+  <section class="scene" id="scene-2">
+    <img class="backdrop" src="media/scene2.jpg" alt="">
+    <video class="clip" muted loop playsinline preload="metadata" poster="media/scene2.jpg"><source src="media/scene2.mp4" type="video/mp4"></video>
+    <div class="fade"></div>
+    <div class="words">
+      <h2>
+        <span class="rise line" style="--d:.5s">Every great night has a guest list.</span>
+        <span class="rise line" style="--d:2.5s"><em>Every great night ends at home.</em></span>
+      </h2>
+    </div>
+    <button type="button" class="next" aria-label="Next scene" data-next="2">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+  </section>
+
+  <section class="scene" id="scene-3">
+    <img class="backdrop" src="media/scene3.jpg" alt="">
+    <video class="clip" muted loop playsinline preload="metadata" poster="media/scene3.jpg"><source src="media/scene3.mp4" type="video/mp4"></video>
+    <div class="fade"></div>
+    <div class="s3">
+      <div class="words s3-words">
+        <div class="s3-text">
+          <h2 class="rise" style="--d:.4s">Home, with a guest list.</h2>
+          <p>
+            <span class="rise line" style="--d:.65s">By invitation.</span>
+            <span class="rise line" style="--d:.9s">By the sea.</span>
+            <span class="rise line" style="--d:1.15s"><em>By the makers of Bastian.</em></span>
+          </p>
+        </div>
+        <button type="button" id="open-invite" data-open-invite class="rise" style="--d:1.4s">Request an invite</button>
+      </div>
+      <div class="foot rise" style="--d:1.65s">
+        <p class="curated">Curated by Lighthouse Luxury</p>
+        <div class="rera">
+          <span class="qr" role="img" aria-label="RERA QR code"></span>
+          <p class="rera-text"><span>[PROJECT NAME] · MahaRERA No. [RERA NUMBER]</span><span>maharera.maharashtra.gov.in · Images are artistic impressions</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Request an invite: full-window overlay, built by js/invite.js from form-tree.json. Needs css/invite.css. -->
+<div id="invite" hidden tabindex="-1">
+  <div class="bg" aria-hidden="true"><img class="bgimg" id="bgA" alt=""><img class="bgimg" id="bgB" alt=""></div>
+  <main id="invite-app"></main>
+</div>
+<script src="js/scenes.js" defer></script>
+<script src="js/invite.js" defer></script>
+</body>
+</html>

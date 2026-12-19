@@ -1,0 +1,914 @@
+{
+  "version": 1,
+  "consentText": "I agree that Bastian Beachfront Suites and Lighthouse Luxury can review my request using public and verified sources, and contact me about my invitation. My details stay private and are never sold.",
+  "nightPhoto": {
+    "name": "night",
+    "w": "media/photo-night-w.webp",
+    "t": "media/photo-night-t.webp",
+    "p": "55% 55%",
+    "pt": "52% 55%"
+  },
+  "lists": {
+    "countries": ["India", "United Arab Emirates", "United Kingdom", "United States", "Singapore", "Hong Kong", "Switzerland", "France", "Italy", "Germany", "Monaco", "Spain", "Portugal", "Netherlands", "Ireland", "Sweden", "Canada", "Australia", "New Zealand", "Saudi Arabia", "Qatar", "Kuwait", "Oman", "Bahrain", "Japan", "China", "Indonesia", "Thailand", "Malaysia", "Sri Lanka", "Nepal", "Bangladesh", "Mauritius", "South Africa", "Kenya", "Other"],
+    "codes": [
+      ["+91", "India"],
+      ["+971", "UAE"],
+      ["+44", "UK"],
+      ["+1", "USA"],
+      ["+65", "Singapore"],
+      ["+852", "Hong Kong"],
+      ["+41", "Switzerland"],
+      ["+33", "France"],
+      ["+39", "Italy"],
+      ["+49", "Germany"],
+      ["+377", "Monaco"],
+      ["+34", "Spain"],
+      ["+351", "Portugal"],
+      ["+31", "Netherlands"],
+      ["+353", "Ireland"],
+      ["+46", "Sweden"],
+      ["+61", "Australia"],
+      ["+64", "New Zealand"],
+      ["+966", "Saudi Arabia"],
+      ["+974", "Qatar"],
+      ["+965", "Kuwait"],
+      ["+968", "Oman"],
+      ["+973", "Bahrain"],
+      ["+81", "Japan"],
+      ["+86", "China"],
+      ["+62", "Indonesia"],
+      ["+66", "Thailand"],
+      ["+60", "Malaysia"],
+      ["+94", "Sri Lanka"],
+      ["+977", "Nepal"],
+      ["+880", "Bangladesh"],
+      ["+230", "Mauritius"],
+      ["+27", "South Africa"],
+      ["+254", "Kenya"]
+    ],
+    "short": {
+      "United Arab Emirates": "UAE",
+      "United Kingdom": "UK",
+      "United States": "USA"
+    },
+    "cities": {
+      "India": ["Mumbai", "Delhi NCR", "Bengaluru", "Hyderabad", "Pune", "Chennai", "Kolkata", "Ahmedabad", "Other"],
+      "UAE": ["Dubai", "Abu Dhabi", "Other"],
+      "UK": ["London", "Other"],
+      "USA": ["New York", "Miami", "Los Angeles", "San Francisco", "Other"]
+    },
+    "clubsLocal": {
+      "India": ["Bombay Gymkhana", "Willingdon", "CCI", "Royal Bombay Yacht Club", "Delhi Gymkhana", "Bangalore Club", "Soho House Mumbai"],
+      "UAE": ["Capital Club Dubai", "The Arts Club Dubai", "Emirates Golf Club", "Dubai Polo & Equestrian Club"],
+      "UK": ["Annabel’s", "5 Hertford Street", "The Arts Club", "Oswald’s", "Mark’s Club", "Hurlingham Club"],
+      "USA": ["Zero Bond", "Casa Cipriani", "Core Club", "San Vicente Bungalows", "The Battery"],
+      "Singapore": ["1880", "Tanglin Club", "The American Club"],
+      "Hong Kong": ["The China Club", "Hong Kong Jockey Club", "Aberdeen Marina Club"]
+    },
+    "clubsGlobal": ["Soho House", "Annabel’s", "5 Hertford Street", "Casa Cipriani", "Zero Bond", "The Arts Club", "YPO"],
+    "place": {
+      "UK": "the UK",
+      "USA": "the US",
+      "UAE": "the UAE"
+    },
+    "labels": {
+      "Champagne": ["Dom Pérignon", "Krug", "Cristal", "Ruinart"],
+      "Whisky": ["Macallan", "Yamazaki", "Johnnie Walker Blue"],
+      "Tequila": ["Clase Azul", "Don Julio 1942"],
+      "Vodka": ["Belvedere", "Grey Goose"],
+      "Gin": ["Monkey 47", "Hendrick’s"]
+    }
+  },
+  "sections": [
+    {
+      "id": "personal",
+      "name": "Personal",
+      "kicker": "About you",
+      "photo": {
+        "name": "personal",
+        "w": "media/photo-personal-w.webp",
+        "t": "media/photo-personal-t.webp",
+        "p": "50% 47%",
+        "pt": "50% 48%"
+      },
+      "nodes": [
+        {
+          "key": "residence",
+          "label": "Country",
+          "q": "First things first, where’s home?",
+          "hint": "So we get the details right for you.",
+          "type": "single",
+          "clears": ["city", "cityOther"],
+          "resetsPhone": true,
+          "note": "Sets city options, phone code, clubs and currency",
+          "options": [
+            "India",
+            "UAE",
+            "UK",
+            "USA",
+            "Singapore",
+            "Hong Kong",
+            {
+              "value": "Somewhere else",
+              "next": [
+                {
+                  "key": "residenceCountry",
+                  "label": "Other country",
+                  "q": "Which country do you call home?",
+                  "type": "select",
+                  "optionsFrom": "countries.residence",
+                  "resetsPhone": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "city",
+          "label": "City",
+          "q": "And which city?",
+          "type": "singleOrText",
+          "otherPlaceholder": "Type your city",
+          "otherLabel": "Your city",
+          "when": {
+            "key": "residence",
+            "in": ["India", "UAE", "UK", "USA"]
+          },
+          "whenText": "they live in India, the UAE, the UK or the US",
+          "optionsBy": {
+            "key": "residence",
+            "from": "cities"
+          },
+          "note": "City list changes with country"
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "q": "What should we call you?",
+          "hint": {
+            "special": "placeLine",
+            "fallback": "As you’d like to be introduced.",
+            "byCity": {
+              "Mumbai": "Mumbai. You’re a short boat ride from the jetty."
+            },
+            "india": "{city}. A short flight, then a boat across the bay.",
+            "abroad": "{city}. Worth the flight."
+          },
+          "type": "text",
+          "autocomplete": "name",
+          "placeholder": "Your name",
+          "note": "The hint reacts to their city"
+        },
+        {
+          "key": "mobile",
+          "label": "Mobile",
+          "q": "Lovely to meet you, {firstName}. Best number for you?",
+          "qFallback": "Best number to reach you?",
+          "hint": "Only to get in touch about your invitation.",
+          "type": "phone",
+          "note": "Country code set from where they live"
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "q": "And your email?",
+          "hint": "For the invitation itself.",
+          "type": "text",
+          "inputmode": "email",
+          "autocomplete": "email",
+          "placeholder": "you@example.com"
+        },
+        {
+          "key": "dob",
+          "label": "Birthday",
+          "q": "When’s your birthday?",
+          "hint": "So we know when to celebrate.",
+          "type": "date"
+        },
+        {
+          "key": "nationality",
+          "label": "Nationality",
+          "q": "And your nationality?",
+          "hint": "Only to confirm it’s you. Nothing to upload.",
+          "type": "single",
+          "options": [
+            {
+              "value": "Indian",
+              "next": [
+                {
+                  "key": "pan",
+                  "label": "PAN",
+                  "q": "Your PAN, please.",
+                  "type": "text",
+                  "upper": true,
+                  "placeholder": "ABCDE1234F",
+                  "panToggle": "passport",
+                  "when": {
+                    "not": {
+                      "key": "noPan",
+                      "truthy": true
+                    }
+                  },
+                  "whenText": "they have a PAN",
+                  "hint": {
+                    "ifAbroad": "Most NRIs have one. Checked quietly, never shared.",
+                    "else": "Checked quietly, never shared."
+                  }
+                },
+                {
+                  "key": "passport",
+                  "label": "Passport number",
+                  "q": "Your passport number, then.",
+                  "hint": "Checked quietly, never shared.",
+                  "type": "text",
+                  "upper": true,
+                  "placeholder": "As printed on your passport",
+                  "panBack": "pan",
+                  "when": {
+                    "key": "noPan",
+                    "truthy": true
+                  },
+                  "whenText": "they tap “I don’t have a PAN”"
+                }
+              ]
+            },
+            {
+              "value": "Other",
+              "next": [
+                {
+                  "key": "nationalityCountry",
+                  "label": "Passport country",
+                  "q": "Which passport do you hold?",
+                  "type": "select",
+                  "optionsFrom": "countries.passport"
+                },
+                {
+                  "key": "passport",
+                  "label": "Passport number",
+                  "q": "And the passport number?",
+                  "hint": "Checked quietly, never shared.",
+                  "type": "text",
+                  "upper": true,
+                  "placeholder": "As printed on your passport"
+                },
+                {
+                  "key": "oci",
+                  "label": "OCI",
+                  "q": "Are you an Overseas Citizen of India?",
+                  "type": "single",
+                  "options": ["Yes", "No"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "marital",
+          "label": "Relationship",
+          "q": "Single, or spoken for?",
+          "type": "single",
+          "options": [
+            "Single",
+            {
+              "value": "Married",
+              "next": [
+                {
+                  "key": "spouse",
+                  "label": "Partner’s name",
+                  "q": "Your partner’s name?",
+                  "hint": "So we can welcome them properly.",
+                  "type": "text"
+                }
+              ]
+            },
+            "In a relationship",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "key": "kids",
+          "label": "Kids",
+          "q": "Any kids?",
+          "type": "single",
+          "options": [
+            "None",
+            {
+              "value": "1",
+              "next": [
+                {
+                  "key": "kidsAges",
+                  "label": "Kids’ ages",
+                  "q": "How old are they?",
+                  "hint": "Pick any.",
+                  "type": "multi",
+                  "options": ["Under 5", "5 to 12", "13 to 18", "Over 18"]
+                }
+              ]
+            },
+            {
+              "value": "2",
+              "next": [
+                {
+                  "key": "kidsAges",
+                  "label": "Kids’ ages",
+                  "q": "How old are they?",
+                  "hint": "Pick any.",
+                  "type": "multi",
+                  "options": ["Under 5", "5 to 12", "13 to 18", "Over 18"]
+                }
+              ]
+            },
+            {
+              "value": "3 or more",
+              "next": [
+                {
+                  "key": "kidsAges",
+                  "label": "Kids’ ages",
+                  "q": "How old are they?",
+                  "hint": "Pick any.",
+                  "type": "multi",
+                  "options": ["Under 5", "5 to 12", "13 to 18", "Over 18"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "social",
+      "name": "Social",
+      "kicker": "Your circle",
+      "photo": {
+        "name": "social",
+        "w": "media/photo-social-w.webp",
+        "t": "media/photo-social-t.webp",
+        "p": "49% 60%",
+        "pt": "50% 56%"
+      },
+      "nodes": [
+        {
+          "key": "instagram",
+          "label": "Instagram",
+          "q": "Where can we find you on Instagram?",
+          "hint": "The handle you’d share with a friend.",
+          "type": "text",
+          "placeholder": "@handle"
+        },
+        {
+          "key": "linkedin",
+          "label": "LinkedIn",
+          "q": "And on LinkedIn?",
+          "type": "text",
+          "placeholder": "linkedin.com/in/yourname"
+        },
+        {
+          "key": "clubs",
+          "label": "Clubs",
+          "q": "Which clubs are you part of?",
+          "hint": "Pick all that apply.",
+          "type": "multi",
+          "none": "None",
+          "note": "Local clubs change with country; global clubs always show",
+          "groupsFrom": "clubs",
+          "groupTitles": {
+            "local": "In {place}",
+            "global": "Around the world"
+          }
+        }
+      ]
+    },
+    {
+      "id": "professional",
+      "name": "Professional",
+      "kicker": "Your world",
+      "photo": {
+        "name": "professional",
+        "w": "media/photo-professional-w.webp",
+        "t": "media/photo-professional-t.webp",
+        "p": "50% 53%",
+        "pt": "50% 52%"
+      },
+      "nodes": [
+        {
+          "key": "occupation",
+          "label": "What they do",
+          "q": "What do you do?",
+          "hint": "Pick the one that fits best.",
+          "type": "single",
+          "options": [
+            {
+              "value": "Business family",
+              "next": [
+                {
+                  "key": "generation",
+                  "label": "Generation",
+                  "q": "Which generation are you?",
+                  "type": "single",
+                  "options": ["First, I built it", "Second", "Third", "Fourth or more"]
+                },
+                {
+                  "key": "industry",
+                  "label": "Industry",
+                  "q": "What’s the family’s main business?",
+                  "type": "single",
+                  "options": ["Real estate", "Manufacturing", "Pharma and health", "Consumer and retail", "Financial services", "Infrastructure", "Technology", "Trading", "Media and entertainment", "Other"]
+                },
+                {
+                  "key": "bizRole",
+                  "label": "Role",
+                  "q": "And your role in it?",
+                  "type": "single",
+                  "options": ["Chairman or MD", "Director", "Next generation, in the business", "Not active in it"]
+                },
+                {
+                  "key": "listed",
+                  "label": "Listed or private",
+                  "q": "Is the group listed?",
+                  "type": "single",
+                  "options": ["Listed", "Private", "Both"]
+                },
+                {
+                  "key": "company",
+                  "label": "Company",
+                  "q": "The main company’s name?",
+                  "type": "text",
+                  "placeholder": "Start typing",
+                  "autocomplete": "organization",
+                  "companySearch": true,
+                  "note": "Live form: matches company records for their country"
+                }
+              ]
+            },
+            {
+              "value": "Startup founder",
+              "next": [
+                {
+                  "key": "company",
+                  "label": "Company",
+                  "q": "What’s the company called?",
+                  "type": "text",
+                  "placeholder": "Start typing",
+                  "autocomplete": "organization",
+                  "companySearch": true,
+                  "note": "Live form: matches company records for their country"
+                },
+                {
+                  "key": "sector",
+                  "label": "Sector",
+                  "q": "What are you building?",
+                  "type": "single",
+                  "options": ["Fintech", "Consumer and D2C", "SaaS", "AI", "Health", "Climate", "Media", "Other"]
+                },
+                {
+                  "key": "funding",
+                  "label": "Funding",
+                  "q": "How is it funded?",
+                  "type": "single",
+                  "options": [
+                    {
+                      "value": "Funded",
+                      "next": [
+                        {
+                          "key": "stage",
+                          "label": "Latest round",
+                          "q": "Latest round?",
+                          "type": "single",
+                          "options": ["Pre-seed or seed", "Series A", "Series B", "Series C or later", "Pre-IPO", "Listed"]
+                        },
+                        {
+                          "key": "raised",
+                          "label": "Raised so far",
+                          "q": "Raised so far?",
+                          "hint": "A range is fine.",
+                          "type": "single",
+                          "note": "₹ ranges if they live in India, $ elsewhere",
+                          "options": {
+                            "ifResidence": "India",
+                            "then": ["Under ₹10 Cr", "₹10 to 100 Cr", "₹100 to 500 Cr", "Over ₹500 Cr"],
+                            "else": ["Under $1M", "$1M to $10M", "$10M to $50M", "$50M to $250M", "Over $250M"]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "value": "Bootstrapped",
+                      "next": [
+                        {
+                          "key": "profitable",
+                          "label": "Profitable",
+                          "q": "Profitable yet?",
+                          "type": "single",
+                          "options": ["Yes", "Not yet"]
+                        },
+                        {
+                          "key": "teamSize",
+                          "label": "Team size",
+                          "q": "How big is the team?",
+                          "type": "single",
+                          "options": ["1 to 10", "11 to 50", "51 to 200", "Over 200"]
+                        }
+                      ]
+                    },
+                    {
+                      "value": "Exited",
+                      "next": [
+                        {
+                          "key": "exitType",
+                          "label": "Exit",
+                          "q": "How did you exit?",
+                          "type": "single",
+                          "options": ["Acquired", "IPO", "Secondary sale"]
+                        },
+                        {
+                          "key": "buildingAgain",
+                          "label": "Building again",
+                          "q": "Building again?",
+                          "type": "single",
+                          "options": ["Yes", "Not right now"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "value": "Investor",
+              "next": [
+                {
+                  "key": "invType",
+                  "label": "How they invest",
+                  "q": "How do you invest?",
+                  "type": "single",
+                  "options": [
+                    {
+                      "value": "Private equity",
+                      "next": [
+                        {
+                          "key": "firm",
+                          "label": "Firm",
+                          "q": "Which firm?",
+                          "type": "text",
+                          "placeholder": "Start typing",
+                          "autocomplete": "organization",
+                          "companySearch": true
+                        },
+                        {
+                          "key": "fundSize",
+                          "label": "Fund size",
+                          "q": "Fund size?",
+                          "hint": "A range is fine.",
+                          "type": "single",
+                          "note": "₹ ranges if they live in India, $ elsewhere",
+                          "options": {
+                            "ifResidence": "India",
+                            "then": ["Under ₹500 Cr", "₹500 to 2,500 Cr", "₹2,500 to 10,000 Cr", "Over ₹10,000 Cr"],
+                            "else": ["Under $100M", "$100M to $500M", "$500M to $1B", "$1B to $5B", "Over $5B"]
+                          }
+                        },
+                        {
+                          "key": "invRole",
+                          "label": "Your role",
+                          "q": "Your role there?",
+                          "type": "single",
+                          "options": ["Founding partner", "Managing partner or MD", "Partner", "Principal or VP"]
+                        }
+                      ]
+                    },
+                    {
+                      "value": "Venture capital",
+                      "next": [
+                        {
+                          "key": "firm",
+                          "label": "Firm",
+                          "q": "Which firm?",
+                          "type": "text",
+                          "placeholder": "Start typing",
+                          "autocomplete": "organization",
+                          "companySearch": true
+                        },
+                        {
+                          "key": "fundSize",
+                          "label": "Fund size",
+                          "q": "Fund size?",
+                          "hint": "A range is fine.",
+                          "type": "single",
+                          "note": "₹ ranges if they live in India, $ elsewhere",
+                          "options": {
+                            "ifResidence": "India",
+                            "then": ["Under ₹500 Cr", "₹500 to 2,500 Cr", "₹2,500 to 10,000 Cr", "Over ₹10,000 Cr"],
+                            "else": ["Under $100M", "$100M to $500M", "$500M to $1B", "$1B to $5B", "Over $5B"]
+                          }
+                        },
+                        {
+                          "key": "invRole",
+                          "label": "Your role",
+                          "q": "Your role there?",
+                          "type": "single",
+                          "options": ["Founding partner", "Managing partner or MD", "Partner", "Principal or VP"]
+                        }
+                      ]
+                    },
+                    {
+                      "value": "Hedge fund",
+                      "next": [
+                        {
+                          "key": "firm",
+                          "label": "Firm",
+                          "q": "Which firm?",
+                          "type": "text",
+                          "placeholder": "Start typing",
+                          "autocomplete": "organization",
+                          "companySearch": true
+                        },
+                        {
+                          "key": "fundSize",
+                          "label": "Fund size",
+                          "q": "Fund size?",
+                          "hint": "A range is fine.",
+                          "type": "single",
+                          "note": "₹ ranges if they live in India, $ elsewhere",
+                          "options": {
+                            "ifResidence": "India",
+                            "then": ["Under ₹500 Cr", "₹500 to 2,500 Cr", "₹2,500 to 10,000 Cr", "Over ₹10,000 Cr"],
+                            "else": ["Under $100M", "$100M to $500M", "$500M to $1B", "$1B to $5B", "Over $5B"]
+                          }
+                        },
+                        {
+                          "key": "invRole",
+                          "label": "Your role",
+                          "q": "Your role there?",
+                          "type": "single",
+                          "options": ["Founding partner", "Managing partner or MD", "Partner", "Principal or VP"]
+                        }
+                      ]
+                    },
+                    {
+                      "value": "Public markets",
+                      "next": [
+                        {
+                          "key": "firm",
+                          "label": "Firm",
+                          "q": "Which firm?",
+                          "type": "text",
+                          "placeholder": "Start typing",
+                          "autocomplete": "organization",
+                          "companySearch": true
+                        },
+                        {
+                          "key": "fundSize",
+                          "label": "Fund size",
+                          "q": "Fund size?",
+                          "hint": "A range is fine.",
+                          "type": "single",
+                          "note": "₹ ranges if they live in India, $ elsewhere",
+                          "options": {
+                            "ifResidence": "India",
+                            "then": ["Under ₹500 Cr", "₹500 to 2,500 Cr", "₹2,500 to 10,000 Cr", "Over ₹10,000 Cr"],
+                            "else": ["Under $100M", "$100M to $500M", "$500M to $1B", "$1B to $5B", "Over $5B"]
+                          }
+                        },
+                        {
+                          "key": "invRole",
+                          "label": "Your role",
+                          "q": "Your role there?",
+                          "type": "single",
+                          "options": ["Founding partner", "Managing partner or MD", "Partner", "Principal or VP"]
+                        }
+                      ]
+                    },
+                    {
+                      "value": "Family office",
+                      "next": [
+                        {
+                          "key": "foType",
+                          "label": "Family office type",
+                          "q": "What kind of family office?",
+                          "type": "single",
+                          "options": ["Single family office", "Multi-family office"]
+                        },
+                        {
+                          "key": "foRole",
+                          "label": "Role",
+                          "q": "Your role?",
+                          "type": "single",
+                          "options": ["Principal, it’s my family’s", "CIO or head", "Investment team"]
+                        }
+                      ]
+                    },
+                    {
+                      "value": "Angel",
+                      "next": [
+                        {
+                          "key": "angelCount",
+                          "label": "Startups backed",
+                          "q": "How many startups have you backed?",
+                          "type": "single",
+                          "options": ["1 to 5", "6 to 20", "More than 20"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "value": "Corporate leader",
+              "next": [
+                {
+                  "key": "corpSector",
+                  "label": "Industry",
+                  "q": "Which industry?",
+                  "type": "single",
+                  "options": ["Banking and finance", "Consulting", "Law", "Technology", "Consumer", "Healthcare", "Real estate", "Other"]
+                },
+                {
+                  "key": "seniority",
+                  "label": "Level",
+                  "q": "Your level?",
+                  "type": "single",
+                  "options": ["CEO or MD", "CXO", "Partner", "SVP or VP"]
+                },
+                {
+                  "key": "company",
+                  "label": "Company",
+                  "q": "Which company?",
+                  "type": "text",
+                  "placeholder": "Start typing",
+                  "autocomplete": "organization",
+                  "companySearch": true,
+                  "note": "Live form: matches company records for their country"
+                },
+                {
+                  "key": "companyType",
+                  "label": "Company type",
+                  "q": "What kind of company?",
+                  "type": "single",
+                  "note": "Says “Listed Indian company” if they live in India",
+                  "options": {
+                    "ifResidence": "India",
+                    "then": ["Multinational", "Listed Indian company", "Private company", "Startup"],
+                    "else": ["Multinational", "Listed company", "Private company", "Startup"]
+                  }
+                }
+              ]
+            },
+            {
+              "value": "Film and media",
+              "next": [
+                {
+                  "key": "mediaRole",
+                  "label": "Their side of it",
+                  "q": "What’s your side of it?",
+                  "type": "single",
+                  "options": ["Actor", "Director", "Producer", "Studio or label owner", "Music artist", "Media owner"]
+                }
+              ]
+            },
+            {
+              "value": "Sport",
+              "next": [
+                {
+                  "key": "sport",
+                  "label": "Sport",
+                  "q": "Which sport?",
+                  "type": "single",
+                  "options": ["Cricket", "Football", "Tennis", "Golf", "Motorsport", "Other"]
+                },
+                {
+                  "key": "sportLevel",
+                  "label": "Level",
+                  "q": "At what level?",
+                  "type": "single",
+                  "options": ["International", "League or national", "Retired international", "Team or franchise owner"]
+                }
+              ]
+            },
+            {
+              "value": "Creator",
+              "next": [
+                {
+                  "key": "platform",
+                  "label": "Platform",
+                  "q": "Where’s your audience?",
+                  "type": "single",
+                  "options": ["Instagram", "YouTube", "Podcast", "Other"]
+                },
+                {
+                  "key": "audience",
+                  "label": "Audience",
+                  "q": "How big is it?",
+                  "type": "single",
+                  "options": ["Under 100K", "100K to 1M", "1M to 10M", "Over 10M"]
+                },
+                {
+                  "key": "niche",
+                  "label": "What they make",
+                  "q": "What do you make?",
+                  "type": "single",
+                  "options": ["Fashion", "Food", "Travel", "Fitness", "Business", "Entertainment"]
+                }
+              ]
+            },
+            {
+              "value": "Something else",
+              "next": [
+                {
+                  "key": "otherWork",
+                  "label": "What they do",
+                  "q": "Tell us what you do.",
+                  "type": "text",
+                  "placeholder": "In a few words"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lifestyle",
+      "name": "Lifestyle",
+      "kicker": "Your nights",
+      "photo": {
+        "name": "lifestyle",
+        "w": "media/photo-lifestyle-w.webp",
+        "t": "media/photo-lifestyle-t.webp",
+        "p": "50% 62%",
+        "pt": "50% 58%"
+      },
+      "nodes": [
+        {
+          "key": "goingOut",
+          "label": "How often out",
+          "q": "How often are you out?",
+          "hint": "No wrong answers.",
+          "type": "single",
+          "options": ["Most weekends", "A couple of times a month", "Special occasions", "Rarely"]
+        },
+        {
+          "key": "partyTravel",
+          "label": "Flies for a party",
+          "q": "How often do you fly for a party?",
+          "type": "single",
+          "options": ["A few times a year", "Once a year", "Now and then", "Never"]
+        },
+        {
+          "key": "places",
+          "label": "Best nights",
+          "q": "Where have you had your best nights?",
+          "hint": "Pick any.",
+          "type": "multi",
+          "none": "None of these",
+          "options": ["Ibiza", "Mykonos", "St Tropez", "Monaco", "St Barths", "Tulum", "Miami", "Dubai", "Courchevel", "None of these"]
+        },
+        {
+          "key": "festivals",
+          "label": "Events",
+          "q": "Been to any of these?",
+          "hint": "Pick any.",
+          "type": "multi",
+          "none": "None of these",
+          "options": ["Art Basel Miami", "Monaco Grand Prix", "Cannes Film Festival", "Burning Man", "Coachella", "Tomorrowland", "Abu Dhabi Grand Prix", "None of these"]
+        },
+        {
+          "key": "drinks",
+          "label": "Drinks",
+          "q": "What’s in your glass?",
+          "hint": "Pick any.",
+          "type": "multi",
+          "none": "I don’t drink",
+          "options": ["Champagne", "Wine", "Whisky", "Tequila", "Vodka", "Gin", "Cocktails", "Zero-proof", "I don’t drink"],
+          "keepOnly": {
+            "key": "labels",
+            "from": "labels",
+            "also": ["None of these"]
+          }
+        },
+        {
+          "key": "labels",
+          "label": "Labels",
+          "q": "Your labels?",
+          "hint": "We’ll keep them on ice.",
+          "type": "multi",
+          "none": "None of these",
+          "when": {
+            "key": "drinks",
+            "anyIn": ["Champagne", "Whisky", "Tequila", "Vodka", "Gin"]
+          },
+          "whenText": "they pick champagne, whisky, tequila, vodka or gin",
+          "note": "Only shows brands for the drinks they picked",
+          "groupsFrom": "labels"
+        }
+      ]
+    }
+  ],
+  "last": {
+    "key": "consent",
+    "label": "Consent",
+    "q": "Ready when you are.",
+    "hint": "We read every request ourselves.",
+    "type": "consent"
+  }
+}

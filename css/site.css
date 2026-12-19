@@ -1,0 +1,339 @@
+/* Bastian Beachfront · coming soon · scenes */
+:root {
+  --ink: #14110F;
+  --shell: #FBF7F0;
+  --gold: #F0C48C;
+  --ember: #A9542B;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  --pad: clamp(20px, 4vw, 56px);
+  --display: 'Cormorant Garamond', Georgia, serif;
+  --small: 'Jost', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--shell);
+  font-family: var(--small);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* ---------- scroll container ---------- */
+#scenes {
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+#scenes::-webkit-scrollbar { display: none; }
+
+.scene {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: var(--ink);
+}
+
+/* ---------- layers ---------- */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(40px) brightness(.55);
+  transform: scale(1.2);
+}
+
+.clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: transparent;
+}
+
+.fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    rgba(20, 17, 15, .45) 0%,
+    rgba(20, 17, 15, 0) 25%,
+    rgba(20, 17, 15, 0) 38%,
+    rgba(20, 17, 15, .86) 100%);
+}
+
+.words {
+  text-shadow: 0 1px 20px rgba(20, 17, 15, .6);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  padding: var(--pad);
+  padding-bottom: 88px;
+}
+
+.line { display: block; }
+
+em { font-style: italic; color: var(--gold); }
+
+/* ---------- scene 1 ---------- */
+#scene-1 h1 {
+  margin: 0;
+  font: 300 clamp(40px, 6vw, 96px)/1.02 var(--display);
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+
+/* ---------- scene 2 ---------- */
+#scene-2 h2 {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font: 300 clamp(34px, 4.5vw, 68px)/1.1 var(--display);
+  text-align: left;
+}
+
+/* ---------- scene 3 ---------- */
+.s3 {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.s3 .words { position: static; padding: 20px 20px 16px; }
+.s3-text h2 {
+  margin: 0 0 14px;
+  font: 300 clamp(44px, 5.5vw, 80px)/1 var(--display);
+}
+.s3-text p {
+  margin: 0;
+  font: 300 clamp(22px, 2.4vw, 32px)/1.15 var(--display);
+}
+
+#open-invite {
+  display: block;
+  width: 100%;
+  margin-top: 22px;
+  min-height: 52px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--shell);
+  color: var(--ink);
+  font: 400 12px/1 var(--small);
+  letter-spacing: .24em;
+  text-transform: uppercase;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px 14px;
+  background: rgba(20, 17, 15, .7);
+  text-align: center;
+}
+.curated {
+  margin: 0;
+  font: italic 400 15px/1.2 var(--display);
+  color: #D9CEC0;
+}
+.rera { display: flex; align-items: center; gap: 10px; text-align: left; }
+.qr {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  background: rgba(251, 247, 240, .18);
+}
+.rera-text {
+  margin: 0;
+  font: 300 11px/1.35 var(--small);
+  color: rgba(251, 247, 240, .7);
+}
+.rera-text span { display: block; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 14px var(--pad);
+  pointer-events: none;
+}
+.topbar > * { pointer-events: auto; }
+.brand-line {
+  margin: 0;
+  font: 400 11px/1.4 var(--small);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(20, 17, 15, .6);
+}
+.sound-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(251, 247, 240, .5);
+  border-radius: 50%;
+  background: rgba(20, 17, 15, .25);
+  color: var(--shell);
+}
+.sound-btn .icon-on { display: none; }
+.sound-btn[aria-pressed="true"] .icon-on { display: inline; }
+.sound-btn[aria-pressed="true"] .icon-off { display: none; }
+
+/* ---------- scene dots ---------- */
+.dots {
+  position: fixed;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+}
+.dot {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.dot::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(251, 247, 240, .45);
+  transform: translate(-50%, -50%);
+  transition: height .4s var(--ease), background-color .4s var(--ease);
+}
+.dot[aria-current="true"]::before { height: 16px; background: var(--shell); }
+
+/* ---------- scroll arrow ---------- */
+.next {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(251, 247, 240, .75);
+  transform: translateX(-50%);
+}
+
+/* ---------- small phones ---------- */
+@media (max-width: 400px) {
+  .brand-line { font-size: 10px; letter-spacing: .16em; max-width: 220px; }
+}
+
+/* ---------- wide windows ---------- */
+@media (min-width: 760px) and (min-aspect-ratio: 4/5) {
+  .dots { right: clamp(0px, 1vw, 12px); }
+
+  .clip {
+    inset: 0 auto 0 auto;
+    top: 0;
+    left: 70%;
+    width: auto;
+    height: 100%;
+    aspect-ratio: 480 / 848;
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  }
+  #scene-2 .clip { left: 50%; }
+
+  #scene-1 .fade, #scene-3 .fade {
+    background:
+      linear-gradient(to right, rgba(20, 17, 15, .6) 0%, rgba(20, 17, 15, .3) 45%, rgba(20, 17, 15, 0) 70%),
+      linear-gradient(to bottom, rgba(20, 17, 15, .45) 0%, rgba(20, 17, 15, 0) 25%, rgba(20, 17, 15, 0) 45%, rgba(20, 17, 15, .8) 100%);
+  }
+
+  #scene-2 .words {
+    left: 50%;
+    right: auto;
+    width: 100%;
+    max-width: 960px;
+    transform: translateX(-50%);
+  }
+  #scene-2 h2 { text-align: center; }
+
+  .s3 .words {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+    padding: var(--pad);
+    padding-bottom: 96px;
+  }
+  .s3-text h2 { margin-bottom: 18px; }
+  #open-invite { width: auto; margin: 0 0 6px; flex: none; }
+
+  .foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px var(--pad);
+  }
+  .brand-line { font-size: 12px; letter-spacing: .3em; max-width: none; }
+}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js .rise {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 600ms var(--ease), transform 600ms var(--ease);
+  }
+  .js .is-active .rise,
+  .js .scene.is-active .rise {
+    opacity: 1;
+    transform: none;
+    transition-delay: var(--d, 0s);
+  }
+  #scene-1 { animation: scene-in 800ms var(--ease) both; }
+  @keyframes scene-in { from { opacity: 0; } to { opacity: 1; } }
+}

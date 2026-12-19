@@ -1,0 +1,136 @@
+/* Request an invite: a full-window overlay. Every rule is scoped to #invite so nothing leaks into the film page,
+   and a reset at the top keeps css/site.css from leaking in. Single light look, as on bastianbeachfront.com. */
+
+#invite{
+  --card:#FBF9F4; --field:#FFFFFF;
+  --ink:#1E2529; --ink-2:rgba(30,37,41,.76); --ink-3:rgba(30,37,41,.58); --hair:rgba(30,37,41,.16); --line:rgba(30,37,41,.35);
+  --ink-deep:#2B2118; --copper:#8B4A2B; --gold-line:rgba(164,124,85,.6); --gold-soft:rgba(164,124,85,.32); --gold-ink:#7A5A3B;
+  --navy:#1F2A33; --champagne:#EFE2C8; --orn:rgba(214,184,140,.85); --night:#141A21; --film-ink:#FBF7F0;
+  --serif:'Cormorant Garamond','Cormorant',Garamond,'Times New Roman',serif;
+  --sans:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  color-scheme:light;
+  position:fixed; inset:0; z-index:100000;
+  overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+  background:#141A21;
+  box-sizing:border-box; margin:0; padding:0;
+  font-family:var(--sans); font-size:16px; line-height:1.55; font-weight:400; font-style:normal; letter-spacing:normal; text-transform:none; text-align:left;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+#invite[hidden]{display:none}
+#invite *,#invite *::before,#invite *::after{box-sizing:border-box}
+#invite button,#invite input,#invite select{font:inherit;color:inherit;letter-spacing:inherit;text-transform:none}
+#invite img{max-width:100%}
+#invite [hidden]{display:none!important}
+#invite:focus{outline:none}
+#invite :focus-visible{outline:2px solid var(--copper);outline-offset:3px}
+#invite .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#invite main{display:block}
+
+/* the photo behind everything: it stays put while a tall card scrolls */
+#invite .bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--night)}
+#invite .bgimg{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;opacity:0;transition:opacity .9s ease}
+#invite .bgimg.on{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  #invite .bgimg.on{animation:invite-drift 16s ease-out both}
+  @keyframes invite-drift{from{transform:scale(1.08)}to{transform:scale(1)}}
+}
+
+/* the luxury button, as on the site */
+#invite .lux{position:relative;isolation:isolate;overflow:hidden;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:56px;margin:0;padding:0 28px;border:0;border-radius:1px;background:var(--navy);color:var(--champagne);cursor:pointer;font-family:var(--sans);font-weight:600;font-size:13px;line-height:1;letter-spacing:.22em;text-transform:none;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 12px 28px rgba(10,16,22,.2)}
+#invite .lux::before{content:"";position:absolute;inset:5px;border:1px solid rgba(214,184,140,.78);pointer-events:none;transition:inset .5s ease,border-color .5s ease}
+#invite .lux::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,rgba(255,236,200,0) 0%,rgba(255,236,200,.22) 50%,rgba(255,236,200,0) 100%);transform:skewX(-18deg);pointer-events:none}
+#invite .lux:hover::before,#invite .lux:focus-visible::before{inset:3px;border-color:rgba(232,206,160,.95)}
+#invite .lux:focus-visible{outline:2px solid var(--copper);outline-offset:4px}
+#invite .lux-in{display:inline-flex;align-items:center;gap:14px;margin-right:-.22em}
+#invite .orn{display:block;width:14px;height:1px;background:var(--orn)}
+#invite .orn::after{content:"";display:block;width:5px;height:5px;margin:-2px auto 0;transform:rotate(45deg);background:rgba(214,184,140,.95)}
+@media (prefers-reduced-motion:no-preference){#invite .lux:hover::after,#invite .lux:focus-visible::after{left:130%;transition:left 1.1s cubic-bezier(.3,.6,.2,1)}}
+#invite .lux.wide{width:100%}
+#invite .textbtn{min-height:44px;margin:0;padding:0;background:none;border:0;border-bottom:1px solid var(--ink-3);font-size:14px;line-height:1.55;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+#invite .kicker{margin:0;font-family:var(--sans);font-weight:600;font-size:12px;line-height:1.55;letter-spacing:.22em;text-transform:uppercase;color:var(--copper)}
+
+/* one screen */
+#invite .screen{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));padding-left:max(14px, env(safe-area-inset-left, 0px));padding-right:max(14px, env(safe-area-inset-right, 0px))}
+#invite .screen.center{justify-content:flex-start;gap:22px}
+#invite .mid{margin-block:auto;display:flex;flex-direction:column;gap:22px}
+#invite .tb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:auto}
+#invite .screen.center .tb{margin-bottom:0}
+#invite .mark{font-family:var(--sans);font-weight:600;font-size:11px;line-height:1.55;letter-spacing:.24em;text-transform:uppercase;color:var(--film-ink);text-shadow:0 1px 12px rgba(0,0,0,.5);text-align:center}
+#invite .rb{flex:0 0 auto;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--gold-line);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 8px 22px rgba(10,16,22,.22)}
+#invite .rb svg{width:18px;height:18px}
+#invite .rb-gap{flex:0 0 44px;width:44px;height:44px}
+
+/* the invitation card */
+#invite .card{position:relative;width:100%;max-width:600px;margin:0 auto;padding:22px 20px 20px;background:var(--card);border:1px solid var(--gold-line);color:var(--ink);box-shadow:0 30px 70px rgba(4,8,14,.38),0 6px 18px rgba(4,8,14,.2);view-transition-name:invite-card}
+#invite .card::before{content:"";position:absolute;inset:7px;border:1px solid var(--gold-soft);pointer-events:none}
+#invite .ctop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#invite .left{font-size:12px;color:var(--ink-3);white-space:nowrap}
+#invite .bar{height:2px;margin:12px 0 18px;background:var(--hair);overflow:hidden}
+#invite .bar i{display:block;height:100%;background:var(--copper);transition:width .6s cubic-bezier(.2,.7,.1,1)}
+#invite .q{margin:0;font-family:var(--serif);font-weight:500;font-size:clamp(31px,8.4vw,42px);line-height:1.06;letter-spacing:normal;color:var(--ink-deep);text-wrap:balance;outline:none}
+#invite .hint{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--ink-2)}
+#invite .ans{margin-top:20px}
+#invite .acts{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#invite .note{margin:0;font-size:13px;line-height:1.5;color:var(--copper);text-align:center}
+@media (prefers-reduced-motion:no-preference){
+  #invite .card.enter{animation:invite-cardin .45s cubic-bezier(.2,.7,.1,1) both}
+  @keyframes invite-cardin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  html:has(#invite:not([hidden])) ::view-transition-old(root),html:has(#invite:not([hidden])) ::view-transition-new(root){animation:none}
+  ::view-transition-group(invite-card){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.7,.1,1)}
+  ::view-transition-old(invite-card){animation:invite-vtout .2s ease both}
+  ::view-transition-new(invite-card){animation:invite-vtin .42s cubic-bezier(.2,.7,.1,1) both}
+  @keyframes invite-vtout{to{opacity:0;transform:translateY(-12px)}}
+  @keyframes invite-vtin{from{opacity:0;transform:translateY(16px)}}
+}
+
+/* answers */
+#invite .chips{display:flex;flex-wrap:wrap;gap:10px}
+#invite .chip{display:inline-flex;align-items:center;min-height:48px;margin:0;padding:0 18px;border:1px solid rgba(30,37,41,.26);border-radius:24px;background:var(--field);color:var(--ink);font-size:15.5px;line-height:1.2;cursor:pointer;user-select:none;transition:background .2s ease,color .2s ease,border-color .2s ease}
+#invite .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--champagne)}
+@media (hover:hover){#invite .chip:hover{border-color:var(--ink)}#invite .chip[aria-pressed="true"]:hover{border-color:var(--navy)}}
+@media (prefers-reduced-motion:no-preference){
+  #invite .chip.pop{animation:invite-pop .32s cubic-bezier(.2,.7,.1,1)}
+  @keyframes invite-pop{0%{transform:scale(.95)}60%{transform:scale(1.04)}100%{transform:none}}
+}
+#invite .grp{margin:18px 0 10px;font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.2;letter-spacing:normal;color:var(--gold-ink)}
+#invite .grp:first-child{margin-top:0}
+#invite .gap{height:12px}
+#invite .u{display:block;width:100%;min-height:54px;margin:0;padding:0 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font-size:21px;-webkit-appearance:none;appearance:none}
+#invite .u::placeholder{color:var(--ink-3)}
+#invite .u:focus{outline:none;border-bottom-color:var(--ink);box-shadow:0 1px 0 0 var(--ink)}
+#invite select.u{background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);background-position:calc(100% - 14px) 55%,calc(100% - 8px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:30px;font-size:19px}
+#invite .phone{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr);gap:14px}
+#invite .other{margin-top:14px}
+#invite .linkish{margin-top:14px}
+#invite .consent{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5;color:var(--ink-2);cursor:pointer}
+#invite .consent input{flex:0 0 auto;width:22px;height:22px;margin:1px 0 0;accent-color:var(--navy)}
+
+/* company search: matches under the input */
+#invite .combo{position:relative}
+#invite .matches{position:absolute;z-index:3;left:0;right:0;top:100%;margin:0;padding:4px 0;list-style:none;background:var(--field);border:1px solid var(--gold-line);box-shadow:0 14px 30px rgba(10,16,22,.18)}
+#invite .match{display:flex;flex-direction:column;gap:1px;padding:10px 14px;cursor:pointer;font-size:16px;line-height:1.3;color:var(--ink)}
+#invite .match small{font-size:12.5px;color:var(--ink-3)}
+#invite .match[aria-selected="true"],#invite .match:hover{background:rgba(164,124,85,.14)}
+
+/* night: cover, welcome back and thank you */
+#invite .seal{width:58px;height:58px;margin:4px auto 18px;border-radius:50%;border:1px solid var(--gold-line);display:grid;place-items:center;font-family:var(--serif);font-size:28px;line-height:1;color:var(--gold-ink);box-shadow:0 0 0 4px var(--card),0 0 0 5px var(--gold-soft)}
+#invite .invite{text-align:center;padding:34px 24px 30px}
+#invite .invite .kicker{margin-bottom:14px}
+#invite .invite h1{margin:0 0 16px;font-family:var(--serif);font-weight:500;font-size:clamp(38px,10vw,50px);line-height:1.04;letter-spacing:normal;color:var(--ink-deep);text-wrap:balance}
+#invite .invite .lead{margin:0 auto 26px;font-size:16px;line-height:1.55;color:var(--ink-2);max-width:30em}
+#invite .invite .fine{margin:2px 0 0;font-size:13px;line-height:1.5;color:var(--ink-3)}
+#invite .invite .preview{margin:-8px auto 22px;font-size:13px;line-height:1.5;color:#8B4A2B;max-width:30em}
+#invite .legal{margin:0;text-align:center;font-size:12px;line-height:1.55;color:rgba(251,247,240,.86);text-shadow:0 1px 10px rgba(0,0,0,.5)}
+#invite .legal b{display:block;font-weight:600;font-size:11.5px;letter-spacing:.22em;color:var(--film-ink)}
+#invite .legal b + b{margin-bottom:4px}
+
+@media (min-width:820px) and (min-height:600px){
+  #invite .screen{justify-content:center;padding-block:96px 40px}
+  #invite .tb{position:absolute;top:22px;left:max(28px, env(safe-area-inset-left, 0px));right:max(28px, env(safe-area-inset-right, 0px));margin:0}
+  #invite .card{padding:34px 44px 34px}
+  #invite .invite{padding:52px 50px 44px}
+  #invite .lux.wide{width:auto;min-width:280px}
+}
+@media (prefers-reduced-motion:reduce){#invite *,#invite *::before,#invite *::after{animation:none!important;transition:none!important}}
+#invite .note:empty{display:none}
